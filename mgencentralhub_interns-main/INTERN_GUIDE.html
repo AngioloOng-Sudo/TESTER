@@ -1,0 +1,1070 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mgen Centralhub Intern Guide</title>
+</head>
+<body>
+
+    <div class="mobile-header">
+        <button id="menu-toggle" aria-label="Toggle Menu">☰</button>
+        <span class="mobile-logo">MGEN GUIDE</span>
+    </div>
+
+    <div class="menu-overlay" id="menu-overlay"></div>
+
+    <div class="guide-wrapper">
+
+        <nav class="sidebar" id="sidebar">
+            <div class="logo">MGEN GUIDE</div>
+            <ul class="nav-list">
+                <li><a href="#warnings" class="nav-link">0. Production Warnings</a></li> 
+                <li><a href="#setup" class="nav-link">1. Environment Setup</a></li>
+                <li><a href="#frontend" class="nav-link">2. Frontend Steps</a></li>
+                <li><a href="#backend" class="nav-link">3. Backend Steps</a></li>
+                <li><a href="#git" class="nav-link">4. Git Workflow</a></li>
+                <li><a href="#migration" class="nav-link">5. Database Migration</a></li>
+            </ul>
+        </nav>
+
+        <main class="content-area">
+
+            <header class="page-header">
+                <h1>Mgen Centralhub Project Setup Guide</h1>
+                <p>A structured walkthrough for new developers to set up the full-stack environment and manage source control.</p>
+            </header>
+            
+            <section class="section-card high-priority-warnings section-spy" id="warnings">
+                <h2 class="section-title critical-title">🚨 Production Readiness & Security Warnings</h2>
+
+                <div class="warning-box security-box">
+                    <span class="warning-icon">🔒</span>
+                    <p class="note">
+                        **JWT Security Warning (Development Config):**
+                        The current JWT configuration uses extended times for development convenience.
+                        <br><br>
+                        **# REDUCE THEM SIGNIFICANTLY (e.g., Access: 10 mins, Refresh: 1 day)**
+                        <br>
+                        for staging and production environments to mitigate critical security risks.
+                    </p>
+                </div>
+
+                <div class="warning-box cleanup-box">
+                    <span class="warning-icon">🧹</span>
+                    <p class="note">
+                        **Code Clean Up Required:**
+                        Before deployment or moving to staging, the code requires a clean up. Currently, there is front-end and hard-coded data in the project. This must be reviewed and removed/externalized to ensure the code is clean, maintainable, and production-ready.
+                    </p>
+                </div>
+            </section>
+
+            <section class="section-card requirements-card section-spy" id="setup">
+                <h2 class="section-title">Preparation: Required Tools</h2>
+                <div class="warning-box">
+                    <span class="warning-icon">ⓘ</span>
+                    <p class="note">
+                        **Action Required:** Ensure the following essential tools are installed before proceeding.
+                    </p>
+                    <ul class="tool-list">
+                        <li>Git (for version control)</li>
+                        <li>GitHub Desktop (optional, for visual management)</li>
+                        <li>Python (Backend language)</li>
+                        <li>Node.Js (Frontend environment)</li>
+                        <li>IDE (VsCode recommended)</li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="section-group" id="installation">
+                <h2 class="section-title">Part 1: Project Environment Setup</h2>
+
+                <article class="sub-section section-spy" id="frontend">
+                    <h3 class="sub-section-title">1. Frontend Setup (React/Node.js)</h3>
+
+                    <div class="step-container">
+                        <div class="step-marker">1.1</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **GitHub & IDE Login:** Make sure your GitHub account is logged into GitHub Desktop and your preferred IDE (VsCode).
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-container">
+                        <div class="step-marker">1.2</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Install Node Dependencies:** Assuming the project is cloned, open a terminal in your IDE and run:
+                            </p>
+                            <div class="code-block-container">
+                                <span class="commands">npm install</span>
+                                <button class="copy-btn" data-copy-text="npm install">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="step-container">
+                        <div class="step-marker">1.3</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Install Date Picker:** Install the specific UI dependency:
+                            </p>
+                            <div class="code-block-container">
+                                <span class="commands">npm install react-datepicker</span>
+                                <button class="copy-btn" data-copy-text="npm install react-datepicker">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="step-container">
+                        <div class="step-marker">1.4</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Create Environment File:** The `.env.local` file is ignored by Git. You must create it manually.
+                            </p>
+                            <p class="subnote">
+                                Note: `.env.local` must be created at the **root folder** of the project.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-container">
+                        <div class="step-marker">1.5</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Configure API URL:** Paste this code inside the new `.env.local` file:
+                            </p>
+                            <div class="code-block-container">
+                                <span class="commands">GEMINI_API_KEY=AIzaSyCkH9X5Y3A4J5w1FMRJxJ8t0eXh4M5KgDE</span>
+                                <button class="copy-btn" data-copy-text="GEMINI_API_KEY=AIzaSyCkH9X5Y3A4J5w1FMRJxJ8t0eXh4M5KgDE">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step-container">
+                        <div class="step-marker">1.6</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Create Backend Env File:** The '.env' file is ignored by Git. You must create it manually.
+                            </p>
+                            <p class="subnote">
+                                Note: '.env' must be created at the <code>mgencentralhub_backend</code> directory of the project.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="step-container">
+                        <div class="step-marker">1.7</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Configure Database Variables:** Paste the following configuration inside the <code>.env</code> file you just created:
+                            </p>
+                            <div class="code-block-container">
+<span class="commands">DB_NAME=postgres
+DB_USER=postgres.boudiebvmljezytdwjfo
+DB_PASSWORD=!nternsDISD@2025-11
+DB_HOST=aws-1-ap-southeast-2.pooler.supabase.com
+DB_PORT=5432</span>
+                                <button class="copy-btn" data-copy-text="DB_NAME=postgres
+DB_USE=postgres.boudiebvmljezytdwjfo
+DB_PASSWORD=!nternsDISD@2025-11
+DB_HOST=aws-1-ap-southeast-2.pooler.supabase.com
+DB_PORT=5432">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+
+                </article> 
+
+                <article class="sub-section section-spy" id="backend">
+                    <h3 class="sub-section-title">2. Backend Setup (Python/Django)</h3>
+                    
+                    <div class="step-container">
+                        <div class="step-marker">2.1</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Navigate to Backend Directory:** Open your terminal and change directory:
+                            </p>
+                            <div class="code-block-container">
+                                <span class="commands">cd mgencentralhub_backend</span>
+                                <button class="copy-btn" data-copy-text="cd mgencentralhub_backend">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="step-container">
+                        <div class="step-marker">2.2</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Create Virtual Environment:** Isolate Python dependencies (best practice):
+                            </p>
+                            <div class="code-block-container">
+                                <span class="commands">python -m venv venv</span>
+                                <button class="copy-btn" data-copy-text="python -m venv venv">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step-container">
+                        <div class="step-marker">2.3</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Fix Permissions:** If this is your first time running scripts, you must enable permissions (Run once):
+                            </p>
+                            <div class="code-block-container">
+                                <span class="commands">Set-ExecutionPolicy RemoteSigned -Scope CurrentUser</span>
+                                <button class="copy-btn" data-copy-text="Set-ExecutionPolicy RemoteSigned -Scope CurrentUser">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="step-container">
+                        <div class="step-marker">2.4</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Activate Environment:** Activate the environment (command shown is for Windows/PowerShell):
+                            </p>
+                            <div class="code-block-container">
+                                <span class="commands">.\venv\Scripts\Activate</span>
+                                <button class="copy-btn" data-copy-text=".\venv\Scripts\Activate">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="step-container">
+                        <div class="step-marker">2.5</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Install Python Dependencies:** Install packages from `requirements.txt`:
+                            </p>
+                            <div class="code-block-container">
+                                <span class="commands">pip install -r requirements.txt</span>
+                                <button class="copy-btn" data-copy-text="pip install -r requirements.txt">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="step-container">
+                        <div class="step-marker">2.6</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Build the Database:** Since `db.sqlite3` is ignored, generate a fresh one using migration files:
+                            </p>
+                            <div class="code-block-container">
+                                <span class="commands">python manage.py migrate</span>
+                                <button class="copy-btn" data-copy-text="python manage.py migrate">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="step-container">
+                        <div class="step-marker">2.7</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Load Initial Data:** Migrate set up data to the database:
+                            </p>
+                            <div class="code-block-container">
+                                <span class="commands">python manage.py loaddata accounts/fixtures/initial_setup.json</span>
+                                <button class="copy-btn" data-copy-text="python manage.py loaddata accounts/fixtures/initial_setup.json">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="step-container">
+                        <div class="step-marker">2.8</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Run Both Servers:** Start the backend server in the current terminal, and the frontend server in a **new terminal**:
+                            </p>
+                            <div class="command-pair">
+                                <div class="code-block-container">
+                                    <span class="commands">py manage.py runserver</span>
+                                    <button class="copy-btn" data-copy-text="py manage.py runserver">📋 Copy</button>
+                                </div>
+                                <div class="code-block-container">
+                                    <span class="commands">npm run dev</span>
+                                    <button class="copy-btn" data-copy-text="npm run dev">📋 Copy</button>
+                                </div>
+                            </div>
+                            <p class="subnote">
+                                Note: Run `npm run dev` in a **separate terminal** and keep the Python server running.
+                            </p>
+                        </div>
+                    </div>
+                </article> 
+            </section> 
+
+            <section class="section-group section-spy" id="git">
+                <h2 class="section-title">Part 2: Git Workflow (Pull, Push & Merge)</h2>
+
+                <div class="step-container git-note">
+                    <div class="step-marker git-marker">💡</div>
+                    <div class="step-content">
+                        <p class="note">
+                            When creating changes and updates, make sure you are in your dedicated GitHub branch.
+                        </p>
+                    </div>
+                </div>
+
+                <article class="sub-section">
+                    <h3 class="sub-section-title">3. Pushing Changes</h3>
+                    
+                    <div class="step-container">
+                        <div class="step-marker">3.1</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Stage Files:** Open a new terminal and prepare your files for commit:
+                            </p>
+                            <div class="command-pair">
+                                <div class="code-block-container">
+                                    <span class="commands">git add .</span>
+                                    <button class="copy-btn" data-copy-text="git add .">📋 Copy</button>
+                                </div>
+                                <div class="code-block-container">
+                                    <span class="commands">git add -u</span>
+                                    <button class="copy-btn" data-copy-text="git add -u">📋 Copy</button>
+                                </div>
+                            </div>
+                            <p class="subnote">
+                                Use `git add .` for all changes (including new files). Use `git add -u` for modified/deleted files only.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="step-container">
+                        <div class="step-marker">3.2</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Commit Changes:** Record staged changes with a descriptive message:
+                            </p>
+                            <div class="code-block-container">
+                                <span class="commands">git commit -m "comments here"</span>
+                                <button class="copy-btn" data-copy-text='git commit -m "comments here"'>📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step-container">
+                        <div class="step-marker">3.3</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Push to Remote:** Upload your committed changes to your remote branch:
+                            </p>
+                            <div class="code-block-container">
+                                <span class="commands">git push</span>
+                                <button class="copy-btn" data-copy-text="git push">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="sub-section">
+                    <h3 class="sub-section-title">4. Pull Request & Main Branch Sync</h3>
+
+                    <div class="step-container">
+                        <div class="step-marker">4.1</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Open PR:** Open the GitHub Website and log in.
+                            </p>
+                            <p class="subnote">
+                                A banner will appear on the repo page that says "Compare & Pull request" after you push.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="step-container">
+                        <div class="step-marker">4.2</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Merge PR:** Follow the Pull Request process to merge your changes to the main branch (requires review).
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="step-container">
+                        <div class="step-marker">4.3</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Switch to Main:** Go back to your IDE's terminal and switch to main to prepare for a pull:
+                            </p>
+                            <div class="code-block-container">
+                                <span class="commands">git checkout main</span>
+                                <button class="copy-btn" data-copy-text="git checkout main">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="step-container">
+                        <div class="step-marker">4.4</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Pull Remote Main:** Update your local main branch with the merged changes:
+                            </p>
+                            <div class="code-block-container">
+                                <span class="commands">git pull</span>
+                                <button class="copy-btn" data-copy-text="git pull">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="step-container">
+                        <div class="step-marker">4.5</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Return to Branch:** Go back to your local development branch:
+                            </p>
+                            <div class="code-block-container">
+                                <span class="commands">git checkout your_branch_name</span>
+                                <button class="copy-btn" data-copy-text="git checkout your_branch_name">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="step-container">
+                        <div class="step-marker">4.6</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Merge Main:** Merge the newly updated local `main` into your development branch:
+                            </p>
+                            <div class="code-block-container">
+                                <span class="commands">git merge main</span>
+                                <button class="copy-btn" data-copy-text="git merge main">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+            <section class="section-group section-spy" id="migration">
+                <h2 class="section-title">Part 3: Database Migration</h2>
+
+                <article class="sub-section">
+                    <h3 class="sub-section-title">5. Database Migration</h3>
+
+                    <div class="step-container">
+                        <div class="step-marker">5.1</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Make Migrations:** Prepare the database schema changes:
+                            </p>
+                            <div class="code-block-container">
+                                <span class="commands">py manage.py makemigrations</span>
+                                <button class="copy-btn" data-copy-text="py manage.py makemigrations">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step-container">
+                        <div class="step-marker">5.2</div>
+                        <div class="step-content">
+                            <p class="steps">
+                                **Migrate:** Apply the changes to the database:
+                            </p>
+                            <div class="code-block-container">
+                                <span class="commands">python manage.py migrate</span>
+                                <button class="copy-btn" data-copy-text="python manage.py migrate">📋 Copy</button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            </section>
+
+        </main>
+    </div>
+
+<style>
+    /* -------------------------------------------------------------------
+       1. GLOBAL STYLES & VARIABLES
+       ------------------------------------------------------------------- */
+    :root {
+        /* Colors - Light Mode, High Contrast */
+        --color-white: #ffffff;
+        --color-light-bg: #f9fafb;
+        --color-dark-text: #1f2937;
+        --color-gray-text: #4b5563;
+        --color-accent: #10b981; /* Teal/Green for accent */
+        --color-accent-light: #d1fae5;
+        --color-code-bg: #111827; /* Dark for command blocks */
+        --color-code-text: #f3f4f6;
+        --color-code-command: #6ee7b7; /* Bright green on dark for command */
+        --color-warning-bg: #fef3c7;
+        --color-warning-border: #f59e0b;
+        
+        /* New Critical Colors */
+        --color-critical-bg: #fee2e2; /* Light Red */
+        --color-critical-border: #ef4444; /* Red */
+        --color-security-bg: #bfdbfe; /* Light Blue/Security */
+        --color-security-border: #3b82f6; /* Blue/Security */
+
+        /* Spacing & Radius */
+        --spacing-unit: 1rem;
+        --max-width: 1200px;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        background-color: var(--color-light-bg);
+        color: var(--color-dark-text);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        scroll-behavior: smooth;
+    }
+
+    /* -------------------------------------------------------------------
+       2. LAYOUT: Sidebar/Main Content Split
+       ------------------------------------------------------------------- */
+    .guide-wrapper {
+        display: flex;
+        max-width: var(--max-width);
+        margin: 0 auto;
+    }
+
+    /* Mobile Header (Hidden on Desktop) */
+    .mobile-header {
+        display: none;
+        position: sticky;
+        top: 0;
+        background-color: var(--color-white);
+        z-index: 999;
+        padding: 1rem;
+        border-bottom: 1px solid #e5e7eb;
+        align-items: center;
+        gap: 1rem;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    #menu-toggle {
+        background: none;
+        border: 1px solid #e5e7eb;
+        border-radius: 4px;
+        padding: 0.25rem 0.5rem;
+        font-size: 1.5rem;
+        cursor: pointer;
+        color: var(--color-gray-text);
+    }
+    
+    .mobile-logo {
+        font-weight: 700;
+        color: var(--color-accent);
+        font-size: 1.2rem;
+    }
+
+    /* Overlay */
+    .menu-overlay {
+        display: none;
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        z-index: 1000;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+    .menu-overlay.active {
+        display: block;
+        opacity: 1;
+    }
+
+    /* Sidebar Navigation (Fixed width, Scrollable) */
+    .sidebar {
+        flex: 0 0 250px;
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        background-color: var(--color-white);
+        padding: 2rem 0;
+        border-right: 1px solid #e5e7eb;
+        overflow-y: auto;
+        transition: transform 0.3s ease-in-out;
+        z-index: 1001; /* Higher than header */
+    }
+
+    .logo {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--color-accent);
+        text-align: center;
+        margin-bottom: 2rem;
+        padding: 0 1rem;
+    }
+
+    .nav-list {
+        list-style: none;
+    }
+    .nav-list li a {
+        display: block;
+        padding: 0.75rem 1.5rem;
+        color: var(--color-gray-text);
+        text-decoration: none;
+        font-size: 0.95rem;
+        transition: all 0.2s;
+        border-left: 3px solid transparent; /* Prepare for active state border */
+    }
+    .nav-list li a:hover, .nav-list li a:focus {
+        background-color: var(--color-accent-light);
+        color: var(--color-accent);
+    }
+    
+    /* NEW: Active State Styles */
+    .nav-list li a.active {
+        background-color: var(--color-accent-light);
+        color: var(--color-accent);
+        border-left: 3px solid var(--color-accent); /* Active indicator */
+        font-weight: 700;
+    }
+
+    /* Specialized Warning Link */
+    .nav-list li a[href="#warnings"] {
+        color: var(--color-critical-border);
+    }
+    .nav-list li a[href="#warnings"]:hover, 
+    .nav-list li a[href="#warnings"].active {
+        background-color: var(--color-critical-bg);
+        border-left: 3px solid var(--color-critical-border);
+    }
+
+    /* Main Content Area */
+    .content-area {
+        flex-grow: 1;
+        padding: 2rem 3rem;
+        min-height: 100vh;
+        width: 100%; 
+    }
+
+    .page-header {
+        margin-bottom: 3rem;
+        padding-bottom: 1rem;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    .page-header h1 {
+        font-size: 2.5rem;
+        color: var(--color-accent);
+        margin-bottom: 0.5rem;
+        line-height: 1.2;
+    }
+    .page-header p {
+        font-size: 1.1rem;
+        color: var(--color-gray-text);
+    }
+
+    /* -------------------------------------------------------------------
+       3. SECTION STYLING
+       ------------------------------------------------------------------- */
+    .section-group {
+        margin-top: 2rem;
+    }
+    .section-title {
+        font-size: 1.75rem;
+        font-weight: 700;
+        margin-bottom: 1.5rem;
+        padding-top: 1rem; 
+    }
+    
+    .critical-title {
+        color: var(--color-critical-border);
+        border-bottom: 2px solid var(--color-critical-border);
+    }
+    
+    .high-priority-warnings {
+        margin-top: 0;
+        margin-bottom: 2rem;
+        padding: 0; 
+        border-left: none;
+        background-color: transparent;
+        box-shadow: none;
+    }
+
+    .sub-section {
+        margin-bottom: 2rem;
+    }
+    .sub-section-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: var(--color-gray-text);
+        margin-bottom: 1rem;
+        padding-left: 0.5rem;
+        border-left: 3px solid var(--color-accent);
+    }
+
+    /* Step Container (Flex Layout) */
+    .step-container {
+        display: flex;
+        gap: 1.5rem;
+        align-items: flex-start;
+        margin-bottom: 1.5rem;
+        padding: 1rem;
+        border-radius: 0.5rem;
+        background-color: var(--color-white);
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+    }
+
+    .step-marker {
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
+        line-height: 40px;
+        text-align: center;
+        background-color: var(--color-accent);
+        color: var(--color-white);
+        border-radius: 50%;
+        font-weight: 700;
+        font-size: 1.1rem;
+        margin-top: 0.25rem;
+    }
+    .git-marker {
+        background-color: #f59e0b; 
+    }
+
+    .step-content {
+        flex-grow: 1;
+        min-width: 0;
+    }
+
+    .steps {
+        font-size: 1rem;
+        font-weight: 500;
+        margin-bottom: 0.75rem;
+    }
+
+    /* -------------------------------------------------------------------
+       4. COMMANDS, NOTES & LISTS WITH COPY BUTTONS
+       ------------------------------------------------------------------- */
+    .code-block-container {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.5rem;
+        max-width: 100%;
+    }
+
+    .commands {
+        background-color: var(--color-code-bg);
+        color: var(--color-code-command);
+        border-radius: 0.25rem;
+        font-family: 'Consolas', 'Menlo', monospace;
+        display: block;
+        padding: 0.75rem 1rem;
+        overflow-x: auto;
+        font-size: 0.9rem;
+        white-space: pre-wrap;
+        box-shadow: inset 0 0 5px rgba(0,0,0,0.5);
+        flex-grow: 1;
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        word-break: break-word;
+    }
+
+    /* Copy Button Styling */
+    .copy-btn {
+        background-color: var(--color-accent);
+        color: white;
+        border: none;
+        border-radius: 0.25rem;
+        padding: 0.5rem 1rem;
+        font-family: 'Segoe UI', sans-serif;
+        font-size: 0.85rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        white-space: nowrap;
+        height: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 80px;
+        flex-shrink: 0;
+    }
+
+    .copy-btn:hover {
+        background-color: #0da271;
+        transform: translateY(-1px);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .copy-btn:active {
+        transform: translateY(0);
+        background-color: #0c9668;
+    }
+
+    .copy-btn.copied {
+        background-color: #10b981;
+    }
+
+    .command-pair {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .subnote {
+        font-size: 0.85rem;
+        color: var(--color-gray-text);
+        margin-top: 0.5rem;
+        padding-left: 0.5rem;
+        border-left: 2px solid #e5e7eb;
+    }
+
+    /* Warning/Requirements Box */
+    .warning-box {
+        padding: 1.5rem;
+        border-radius: 0.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+    }
+    
+    .security-box {
+        background-color: var(--color-security-bg);
+        border-left: 8px solid var(--color-security-border);
+    }
+    .cleanup-box {
+        background-color: var(--color-critical-bg);
+        border-left: 8px solid var(--color-critical-border);
+    }
+
+    .warning-icon {
+        font-size: 1.5rem;
+        color: var(--color-warning-border);
+        font-weight: 700;
+        margin-right: 0.5rem;
+    }
+    .security-box .warning-icon {
+        color: var(--color-security-border);
+    }
+    .cleanup-box .warning-icon {
+        color: var(--color-critical-border);
+    }
+
+    .warning-box .note {
+        font-weight: normal;
+        color: var(--color-dark-text);
+    }
+    .warning-box .note strong {
+        font-weight: 700;
+    }
+    .warning-box .note code {
+        background-color: rgba(0, 0, 0, 0.05);
+        padding: 2px 4px;
+        border-radius: 3px;
+        font-family: monospace;
+    }
+
+    .tool-list {
+        list-style: disc;
+        margin-left: 1.5rem;
+        color: var(--color-dark-text);
+    }
+    .tool-list li {
+        margin-bottom: 0.25rem;
+    }
+    .git-note .note {
+        font-style: italic;
+    }
+
+    /* -------------------------------------------------------------------
+       5. MEDIA QUERIES (Responsiveness)
+       ------------------------------------------------------------------- */
+    @media screen and (max-width: 900px) {
+        .mobile-header {
+            display: flex; 
+        }
+        
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            height: 100vh;
+            width: 280px;
+            transform: translateX(-100%); 
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar.active {
+            transform: translateX(0); 
+        }
+        
+        .sidebar .logo {
+            margin-top: 1rem;
+        }
+
+        .content-area {
+            padding: 1.5rem;
+            width: 100%;
+        }
+        
+        .guide-wrapper {
+            flex-direction: column;
+            padding: 0;
+        }
+    }
+
+    @media screen and (max-width: 600px) {
+        .page-header h1 {
+            font-size: 1.8rem;
+        }
+        .section-title {
+            font-size: 1.4rem;
+        }
+        .step-container {
+            flex-direction: column;
+            gap: 0.75rem;
+            padding: 1rem;
+        }
+        .step-marker {
+            margin-top: 0;
+            width: 32px;
+            height: 32px;
+            line-height: 32px;
+            font-size: 1rem;
+        }
+        .code-block-container {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .copy-btn {
+            width: 100%;
+            margin-top: 0.25rem;
+        }
+        .commands {
+            min-height: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        
+        /* -------------------------------------
+           1. MOBILE MENU LOGIC
+           ------------------------------------- */
+        const menuToggle = document.getElementById('menu-toggle');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('menu-overlay');
+        const navLinks = document.querySelectorAll('.nav-list a');
+
+        function toggleMenu() {
+            sidebar.classList.toggle('active');
+            overlay.classList.toggle('active');
+            
+            if(sidebar.classList.contains('active')){
+                menuToggle.innerHTML = '✕'; 
+            } else {
+                menuToggle.innerHTML = '☰'; 
+            }
+        }
+
+        function closeMenu() {
+            sidebar.classList.remove('active');
+            overlay.classList.remove('active');
+            menuToggle.innerHTML = '☰';
+        }
+
+        if (menuToggle) {
+            menuToggle.addEventListener('click', toggleMenu);
+        }
+
+        if (overlay) {
+            overlay.addEventListener('click', closeMenu);
+        }
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', closeMenu);
+        });
+
+
+        /* -------------------------------------
+           2. COPY BUTTON LOGIC
+           ------------------------------------- */
+        const copyButtons = document.querySelectorAll('.copy-btn');
+        
+        copyButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const textToCopy = this.getAttribute('data-copy-text');
+                copyToClipboard(textToCopy, this);
+            });
+        });
+        
+        function copyToClipboard(text, button) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            
+            textarea.select();
+            textarea.setSelectionRange(0, 99999); 
+            
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    const originalText = button.innerHTML;
+                    button.innerHTML = '✓ Copied!';
+                    button.classList.add('copied');
+                    
+                    setTimeout(() => {
+                        button.innerHTML = originalText;
+                        button.classList.remove('copied');
+                    }, 2000);
+                }
+            } catch (err) {
+                console.error('Failed to copy text: ', err);
+                button.innerHTML = 'Failed!';
+                setTimeout(() => {
+                    button.innerHTML = '📋 Copy';
+                }, 2000);
+            }
+            
+            document.body.removeChild(textarea);
+        }
+
+        /* -------------------------------------
+           3. SCROLL SPY (Active State Logic)
+           ------------------------------------- */
+        // Get all sections that have an ID matching the nav links
+        const spySections = document.querySelectorAll('.section-spy');
+        const navItems = document.querySelectorAll('.nav-link');
+
+        window.addEventListener('scroll', () => {
+            let current = '';
+            
+            spySections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                const sectionHeight = section.clientHeight;
+                // -150 offset helps trigger it before the section hits the very top
+                if (pageYOffset >= (sectionTop - 150)) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            // Bottom of Page Detection (Added Fix)
+            // Triggers the last item if we are at the bottom of the page
+            if ((window.innerHeight + window.scrollY) >= document.body.offsetHeight - 10) {
+                 if(spySections.length > 0) {
+                     current = spySections[spySections.length - 1].getAttribute('id');
+                 }
+            }
+
+            navItems.forEach(a => {
+                a.classList.remove('active');
+                if (a.getAttribute('href').includes(current)) {
+                    a.classList.add('active');
+                }
+            });
+        });
+    });
+</script>
+</body>
+</html>

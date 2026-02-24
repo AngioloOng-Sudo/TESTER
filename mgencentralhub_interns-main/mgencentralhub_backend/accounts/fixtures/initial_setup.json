@@ -1,0 +1,210 @@
+[
+  {
+    "model": "accounts.department",
+    "pk": 1,
+    "fields": {
+      "name": "Marketing"
+    }
+  },
+  {
+    "model": "accounts.department",
+    "pk": 2,
+    "fields": {
+      "name": "IT"
+    }
+  },
+  {
+    "model": "accounts.department",
+    "pk": 3,
+    "fields": {
+      "name": "Software Development"
+    }
+  },
+  {
+    "model": "accounts.department",
+    "pk": 4,
+    "fields": {
+      "name": "Human Resource"
+    }
+  },
+  {
+    "model": "accounts.jobtitle",
+    "pk": 1,
+    "fields": {
+      "name": "Manager"
+    }
+  },
+  {
+    "model": "accounts.jobtitle",
+    "pk": 2,
+    "fields": {
+      "name": "Graphic Artist"
+    }
+  },
+  {
+    "model": "accounts.jobtitle",
+    "pk": 3,
+    "fields": {
+      "name": "Front end developer"
+    }
+  },
+  {
+    "model": "accounts.jobtitle",
+    "pk": 4,
+    "fields": {
+      "name": "Supervisor"
+    }
+  },
+  {
+    "model": "accounts.employee",
+    "pk": 1,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$6bGCAUVUheAqqS49jz9unw$t3cT3aHy6x4ZJRFU83b76vRHkOwXmuCakwkd1DE/2Og=",
+      "last_login": "2025-12-03T06:05:34.440Z",
+      "is_superuser": true,
+      "employee_id": "111111",
+      "email": "admin@mgen.com",
+      "first_name": "super",
+      "middle_name": null,
+      "last_name": "admin",
+      "extension": null,
+      "birth_date": null,
+      "contact": null,
+      "department": null,
+      "job_title": null,
+      "system_role": "admin",
+      "status": "active",
+      "is_active": true,
+      "is_staff": true,
+      "date_joined": "2025-12-03T06:05:08.091Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "accounts.employee",
+    "pk": 2,
+    "fields": {
+      "password": "pbkdf2_sha256$1000000$3V01DMSwPTi4FNIXOWrX0Z$3V4rRiNqvd0aDl0kQ7MdB9B2HFh0SeAOloOtvfCHQYA=",
+      "last_login": null,
+      "is_superuser": false,
+      "employee_id": "0222222",
+      "email": "employee@mgen.com",
+      "first_name": "employee",
+      "middle_name": null,
+      "last_name": "user",
+      "extension": null,
+      "birth_date": "2025-12-12",
+      "contact": "09098787573",
+      "department": 1,
+      "job_title": 2,
+      "system_role": "employee",
+      "status": "active",
+      "is_active": true,
+      "is_staff": false,
+      "date_joined": "2025-12-03T06:09:03.619Z",
+      "groups": [],
+      "user_permissions": []
+    }
+  },
+  {
+    "model": "inventory.appcategory",
+    "pk": 1,
+    "fields": {
+      "name": "Human Resource"
+    }
+  },
+  {
+    "model": "inventory.appcategory",
+    "pk": 2,
+    "fields": {
+      "name": "Development"
+    }
+  },
+  {
+    "model": "inventory.appcategory",
+    "pk": 3,
+    "fields": {
+      "name": "Tracking"
+    }
+  },
+  {
+    "model": "inventory.appcategory",
+    "pk": 4,
+    "fields": {
+      "name": "Support"
+    }
+  },
+  {
+    "model": "inventory.app",
+    "pk": 1,
+    "fields": {
+      "app_name": "Prolabs",
+      "app_url": "http://localhost/prolab_interns",
+      "description": "Renewal Care",
+      "system_logo": "",
+      "category": 1,
+      "created_at": "2025-12-03T06:10:13.706Z",
+      "updated_at": "2025-12-03T06:10:13.706Z",
+      "scheduled_at": null,
+      "status": "active",
+      "icon_name": "Headphones",
+      "color": "bg-blue-500",
+      "is_active": true
+    }
+  },
+  {
+    "model": "inventory.app",
+    "pk": 2,
+    "fields": {
+      "app_name": "Jira",
+      "app_url": "https://jira.atlassian.com",
+      "description": "Jira APP",
+      "system_logo": "",
+      "category": 2,
+      "created_at": "2025-12-03T06:10:37.003Z",
+      "updated_at": "2025-12-03T06:10:37.003Z",
+      "scheduled_at": null,
+      "status": "active",
+      "icon_name": "Headphones",
+      "color": "bg-blue-500",
+      "is_active": true
+    }
+  },
+  {
+    "model": "inventory.app",
+    "pk": 3,
+    "fields": {
+      "app_name": "Eagle Eye",
+      "app_url": "https://example.com",
+      "description": "This is an APP",
+      "system_logo": "",
+      "category": 3,
+      "created_at": "2025-12-03T06:11:49.584Z",
+      "updated_at": "2025-12-03T06:11:49.584Z",
+      "scheduled_at": null,
+      "status": "active",
+      "icon_name": "Headphones",
+      "color": "bg-blue-500",
+      "is_active": true
+    }
+  },
+  {
+    "model": "inventory.app",
+    "pk": 4,
+    "fields": {
+      "app_name": "Ticketing system",
+      "app_url": "https://example.com",
+      "description": "This is an APP",
+      "system_logo": "",
+      "category": 4,
+      "created_at": "2025-12-03T06:12:19.809Z",
+      "updated_at": "2025-12-03T06:12:19.809Z",
+      "scheduled_at": null,
+      "status": "active",
+      "icon_name": "Headphones",
+      "color": "bg-blue-500",
+      "is_active": true
+    }
+  }
+]

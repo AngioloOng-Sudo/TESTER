@@ -1,0 +1,1204 @@
+[
+{
+  "model": "accounts.department",
+  "pk": 1,
+  "fields": {
+    "name": "Marketing"
+  }
+},
+{
+  "model": "accounts.department",
+  "pk": 2,
+  "fields": {
+    "name": "IT"
+  }
+},
+{
+  "model": "accounts.department",
+  "pk": 3,
+  "fields": {
+    "name": "Software Development"
+  }
+},
+{
+  "model": "accounts.department",
+  "pk": 4,
+  "fields": {
+    "name": "Human Resource"
+  }
+},
+{
+  "model": "accounts.jobtitle",
+  "pk": 1,
+  "fields": {
+    "name": "Manager"
+  }
+},
+{
+  "model": "accounts.jobtitle",
+  "pk": 2,
+  "fields": {
+    "name": "Graphic Artist"
+  }
+},
+{
+  "model": "accounts.jobtitle",
+  "pk": 3,
+  "fields": {
+    "name": "Front end developer"
+  }
+},
+{
+  "model": "accounts.jobtitle",
+  "pk": 4,
+  "fields": {
+    "name": "Supervisor"
+  }
+},
+{
+  "model": "accounts.employee",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$6bGCAUVUheAqqS49jz9unw$t3cT3aHy6x4ZJRFU83b76vRHkOwXmuCakwkd1DE/2Og=",
+    "last_login": "2026-01-12T01:40:42.117Z",
+    "is_superuser": true,
+    "employee_id": "111111",
+    "email": "admin@mgen.com",
+    "first_name": "super",
+    "middle_name": null,
+    "last_name": "admin",
+    "extension": null,
+    "birth_date": null,
+    "contact": null,
+    "profile_picture": "",
+    "department": null,
+    "job_title": null,
+    "system_role": "admin",
+    "status": "active",
+    "is_active": true,
+    "is_staff": true,
+    "date_joined": "2025-12-03T06:05:08.091Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.employee",
+  "pk": 2,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$3V01DMSwPTi4FNIXOWrX0Z$3V4rRiNqvd0aDl0kQ7MdB9B2HFh0SeAOloOtvfCHQYA=",
+    "last_login": null,
+    "is_superuser": false,
+    "employee_id": "022222",
+    "email": "employee@mgen.com",
+    "first_name": "Employee",
+    "middle_name": null,
+    "last_name": "User",
+    "extension": null,
+    "birth_date": "1956-01-28",
+    "contact": "+630998787573",
+    "profile_picture": "profile_pictures/profile_oNJvbqo.jpg",
+    "department": 1,
+    "job_title": 3,
+    "system_role": "employee",
+    "status": "active",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2025-12-03T06:09:03.619Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.employee",
+  "pk": 4,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$khzBVdQypCuBuSo93qz628$MRKxfa1BSI5XkF+Fj6BbE0lY/U1p4HmJ2SJ/uMku5do=",
+    "last_login": null,
+    "is_superuser": false,
+    "employee_id": "1234522",
+    "email": "user1111@mgen.com",
+    "first_name": "JSdsdsajj",
+    "middle_name": "JSadasdasj",
+    "last_name": "JSdsadasdj",
+    "extension": null,
+    "birth_date": "1951-01-11",
+    "contact": "+630987657654",
+    "profile_picture": "",
+    "department": 2,
+    "job_title": 2,
+    "system_role": "employee",
+    "status": "active",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-01-12T04:16:45.780Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.employee",
+  "pk": 5,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$wYzESbp57en6uEdqdTvZ8m$Eo7+lwcWt6WIKGruiC9CdhCig5jMGptQytQ4Dbs+bRY=",
+    "last_login": null,
+    "is_superuser": false,
+    "employee_id": "0222222",
+    "email": "employee3232@mgen.com",
+    "first_name": "EMPL",
+    "middle_name": "DASDSDSSDS",
+    "last_name": "User",
+    "extension": null,
+    "birth_date": "1950-01-04",
+    "contact": "+630987657654",
+    "profile_picture": "",
+    "department": 2,
+    "job_title": 3,
+    "system_role": "employee",
+    "status": "active",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-01-12T05:17:39.768Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.employee",
+  "pk": 6,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$ENsqwDTilUQ8p1GXezoXCP$vHaRUlShEov36vEfjXN5cpLejVhTCCdALL0+cuURxjU=",
+    "last_login": null,
+    "is_superuser": false,
+    "employee_id": "1234567",
+    "email": "user@mgen.com",
+    "first_name": "WSdsdsaqewqewq",
+    "middle_name": "WSadasdasewefe",
+    "last_name": "Sdsadasd",
+    "extension": null,
+    "birth_date": "1951-01-03",
+    "contact": "+630923456754",
+    "profile_picture": "",
+    "department": 2,
+    "job_title": 2,
+    "system_role": "employee",
+    "status": "active",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-01-12T07:45:19.733Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.employee",
+  "pk": 7,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$ivrh6B5ytMWr1OFe5usqJp$N0w+LX9xH6HmcLiXnigjNZ0/v3Vvk5a6NUhUApNniyc=",
+    "last_login": null,
+    "is_superuser": false,
+    "employee_id": "98765456789",
+    "email": "user75645454@mgen.com",
+    "first_name": "DWSdsdsaqewqewqasdasdsa",
+    "middle_name": "G",
+    "last_name": "Jghfdgd",
+    "extension": null,
+    "birth_date": "1951-01-19",
+    "contact": "+630923456754",
+    "profile_picture": "",
+    "department": 2,
+    "job_title": 3,
+    "system_role": "employee",
+    "status": "active",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-01-12T07:52:42.353Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.employee",
+  "pk": 8,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$8ddfXXIAdcgusaSCzvdjeb$I9L+QkTp83A5kzYrPWrHI20g8Jcmqr4nX0mSm638PXw=",
+    "last_login": null,
+    "is_superuser": false,
+    "employee_id": "123456",
+    "email": "user8765@mgen.com",
+    "first_name": "Thhfgdsf",
+    "middle_name": "WSadasdasewew",
+    "last_name": "Fefsdd",
+    "extension": null,
+    "birth_date": "1953-01-12",
+    "contact": "+630923456754",
+    "profile_picture": "",
+    "department": 1,
+    "job_title": 3,
+    "system_role": "employee",
+    "status": "active",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-01-13T02:04:42.933Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.employee",
+  "pk": 9,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$ErCEFlFKymgzASproxK0PY$JYaghiWNm8cMi0YkSyEZypvic7OjdDaW5ftf6/FrI1Q=",
+    "last_login": null,
+    "is_superuser": false,
+    "employee_id": "64534334565",
+    "email": "useru67566@mgen.com",
+    "first_name": "Rerada",
+    "middle_name": "Skhjhjgfgfadasdas",
+    "last_name": "Dfsdfsf",
+    "extension": null,
+    "birth_date": "1951-01-04",
+    "contact": "+630923456754",
+    "profile_picture": "",
+    "department": 2,
+    "job_title": 2,
+    "system_role": "employee",
+    "status": "active",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-01-13T02:14:33.351Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.client",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$rxe6o0AVHxKDpQVgAwaFxz$b+PoiIGXt3bD4zTfb2FmtFz8A/9gvSMYCRckZ85wn8E=",
+    "last_login": null,
+    "is_superuser": false,
+    "client_id": "CL-2026-00001",
+    "email": "admin@mgen.com",
+    "first_name": "DSADSAD",
+    "last_name": "SDASD",
+    "profile_picture": "",
+    "status": "active",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-01-09T06:30:56.119Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.client",
+  "pk": 2,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$xlaC1GjH4Ht4z5a1GHaaqo$FAsOOIqUU+8U2/ZTCs82WRWFh9452o4K1vGSqpVYCNs=",
+    "last_login": null,
+    "is_superuser": false,
+    "client_id": "CL-2026-00002",
+    "email": "admin1@mgen.com",
+    "first_name": "Jerwin",
+    "last_name": "Masagca",
+    "profile_picture": "",
+    "status": "active",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-01-09T06:32:47.290Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.client",
+  "pk": 3,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$U9HBFu9lAQYP8dgrwrlgiO$lGttJPiWPKQRn0GpivR/eoxv6ieOH92q0sVzHrUR0LM=",
+    "last_login": null,
+    "is_superuser": false,
+    "client_id": "CL-2026-00003",
+    "email": "admin2@mgen.com",
+    "first_name": "Jerwin",
+    "last_name": "Masagca",
+    "profile_picture": "",
+    "status": "active",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-01-09T06:45:29.954Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.client",
+  "pk": 4,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$NSfVsCdVA4KZVHAYgJY4CG$b4bOoMdOTw3PkjJkAbH5KBMB3RZ/LGbgpUJQBv8JQ0E=",
+    "last_login": null,
+    "is_superuser": false,
+    "client_id": "CL-2026-00004",
+    "email": "admin12@mgen.com",
+    "first_name": "Jerwin",
+    "last_name": "Masagca",
+    "profile_picture": "",
+    "status": "active",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-01-09T06:47:39.940Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.client",
+  "pk": 5,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$3gfhMUpmYZ503noPu5MqqJ$4xzokeoEcyur4CZ1Jl9vq1xOgEBuakdjqvMSx5uonO4=",
+    "last_login": null,
+    "is_superuser": false,
+    "client_id": "CL-2026-00005",
+    "email": "client@mgen.com",
+    "first_name": "Jerwin",
+    "last_name": "Masagca",
+    "profile_picture": "",
+    "status": "active",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-01-13T02:25:25.438Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.client",
+  "pk": 6,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$2uvTHyzCu0wkvWgUyZvITn$eG79BjFF+L+KPaUAwS0rkMJrnq0mrbkYGqMHg1MRIeY=",
+    "last_login": null,
+    "is_superuser": false,
+    "client_id": "CL-2026-00006",
+    "email": "client4@mgen.com",
+    "first_name": "Jerwin",
+    "last_name": "Masagca",
+    "profile_picture": "",
+    "status": "active",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-01-13T02:26:26.309Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.client",
+  "pk": 7,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$zG3yhsQVhkX65rqh7wo1no$KAbRv+OGsy17ejgh62SlbaK+GG2hHOTRboAUxTSxRH0=",
+    "last_login": null,
+    "is_superuser": false,
+    "client_id": "CL-2026-00007",
+    "email": "client2@mgen.com",
+    "first_name": "Ayer",
+    "last_name": "Oyalaes",
+    "profile_picture": "",
+    "status": "active",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-01-13T02:27:51.192Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.client",
+  "pk": 8,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$lxBe0Jehe7Rz1OXfzfOVf9$0IR42zZgu33NBl3iBv+JRXnvDdYPF8YVw89DGIyWh84=",
+    "last_login": null,
+    "is_superuser": false,
+    "client_id": "CL-2026-00008",
+    "email": "client@client.com",
+    "first_name": "Ayer",
+    "last_name": "Oyalaes",
+    "profile_picture": "",
+    "status": "active",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-01-13T02:35:01.910Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.client",
+  "pk": 9,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$3jBKv8ot67M6hyAEGMBlnO$YzfZr0dvbc4dyokrUDsZfwNzw91vi7QoZwP0lpFKCgo=",
+    "last_login": null,
+    "is_superuser": false,
+    "client_id": "CL-2026-00009",
+    "email": "client12@client.com",
+    "first_name": "Ayer",
+    "last_name": "Oyalaes",
+    "profile_picture": "",
+    "status": "active",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-01-13T02:38:10.379Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.client",
+  "pk": 10,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$vXzH6gp1TaqUFAnd7NredT$eqMRVvkNnlxrHmrnDAB9qXQPgNhJTmY956eF1cdYnNI=",
+    "last_login": null,
+    "is_superuser": false,
+    "client_id": "CL-2026-00010",
+    "email": "client1@client.com",
+    "first_name": "Joshua",
+    "last_name": "Ooyales",
+    "profile_picture": "",
+    "status": "active",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-01-13T02:40:58.866Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.client",
+  "pk": 11,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$j2hcLNKFZLBX3uDyTD6fFv$nAiTUQVCEi0CRF5nu/87o9QqAHX5/QNH6NdRbHEJIoY=",
+    "last_login": null,
+    "is_superuser": false,
+    "client_id": "CL-2026-00011",
+    "email": "client21@client.com",
+    "first_name": "Jrwin",
+    "last_name": "Ooyales",
+    "profile_picture": "",
+    "status": "active",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-01-13T02:43:04.196Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.client",
+  "pk": 12,
+  "fields": {
+    "password": "pbkdf2_sha256$1000000$WZa40jd0WVZpuyn249xVcI$CiVxbp9WiBgEgo6azKfFHA1+xyhONOe+vIWNca0q52Y=",
+    "last_login": null,
+    "is_superuser": false,
+    "client_id": "CL-2026-00012",
+    "email": "jerwin@gmail.com",
+    "first_name": "Jerwin",
+    "last_name": "Masagca",
+    "profile_picture": "",
+    "status": "active",
+    "is_active": true,
+    "is_staff": false,
+    "date_joined": "2026-01-13T04:40:10.985Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "inventory.appcategory",
+  "pk": 1,
+  "fields": {
+    "name": "Human Resource"
+  }
+},
+{
+  "model": "inventory.appcategory",
+  "pk": 2,
+  "fields": {
+    "name": "Development"
+  }
+},
+{
+  "model": "inventory.appcategory",
+  "pk": 3,
+  "fields": {
+    "name": "Tracking"
+  }
+},
+{
+  "model": "inventory.appcategory",
+  "pk": 4,
+  "fields": {
+    "name": "Support"
+  }
+},
+{
+  "model": "inventory.app",
+  "pk": 1,
+  "fields": {
+    "app_name": "Prolabs",
+    "app_url": "http://localhost/prolab_interns",
+    "description": "Renewal Care",
+    "system_logo": "",
+    "category": 1,
+    "created_at": "2025-12-03T06:10:13.706Z",
+    "updated_at": "2025-12-03T06:10:13.706Z",
+    "scheduled_at": null,
+    "status": "active",
+    "icon_name": "Headphones",
+    "color": "bg-blue-500",
+    "is_active": true
+  }
+},
+{
+  "model": "inventory.app",
+  "pk": 2,
+  "fields": {
+    "app_name": "Jira",
+    "app_url": "https://jira.atlassian.com",
+    "description": "Jira APP",
+    "system_logo": "",
+    "category": 2,
+    "created_at": "2025-12-03T06:10:37.003Z",
+    "updated_at": "2026-01-12T02:36:39.153Z",
+    "scheduled_at": null,
+    "status": "active",
+    "icon_name": "Headphones",
+    "color": "bg-blue-500",
+    "is_active": true
+  }
+},
+{
+  "model": "inventory.app",
+  "pk": 3,
+  "fields": {
+    "app_name": "Eagle Eye",
+    "app_url": "https://example.com",
+    "description": "This is an APP",
+    "system_logo": "",
+    "category": 3,
+    "created_at": "2025-12-03T06:11:49.584Z",
+    "updated_at": "2025-12-03T06:11:49.584Z",
+    "scheduled_at": null,
+    "status": "active",
+    "icon_name": "Headphones",
+    "color": "bg-blue-500",
+    "is_active": true
+  }
+},
+{
+  "model": "inventory.app",
+  "pk": 4,
+  "fields": {
+    "app_name": "Ticketing system",
+    "app_url": "https://example.com",
+    "description": "This is an APP",
+    "system_logo": "",
+    "category": 4,
+    "created_at": "2025-12-03T06:12:19.809Z",
+    "updated_at": "2026-01-12T02:25:41.352Z",
+    "scheduled_at": null,
+    "status": "active",
+    "icon_name": "Headphones",
+    "color": "bg-blue-500",
+    "is_active": true
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 1,
+  "fields": {
+    "message": "Employee super admin was updated.",
+    "created_at": "2026-01-07T05:33:10.275Z",
+    "is_read": false,
+    "user": null
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 2,
+  "fields": {
+    "message": "Employee employee user was updated.",
+    "created_at": "2026-01-07T05:33:10.281Z",
+    "is_read": false,
+    "user": null
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 3,
+  "fields": {
+    "message": "Employee super admin was updated.",
+    "created_at": "2026-01-07T05:36:50.195Z",
+    "is_read": false,
+    "user": null
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 4,
+  "fields": {
+    "message": "Employee super admin was updated.",
+    "created_at": "2026-01-09T01:29:28.107Z",
+    "is_read": false,
+    "user": null
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 5,
+  "fields": {
+    "message": "Employee employee user was updated.",
+    "created_at": "2026-01-09T01:29:28.119Z",
+    "is_read": false,
+    "user": null
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 6,
+  "fields": {
+    "message": "Added new system: dsadsa",
+    "created_at": "2026-01-09T07:52:11.182Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 7,
+  "fields": {
+    "message": "Deleted system: dsadsa",
+    "created_at": "2026-01-09T07:58:35.353Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 8,
+  "fields": {
+    "message": "System \"Ticketing system\" has been updated.",
+    "created_at": "2026-01-09T08:06:29.549Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 9,
+  "fields": {
+    "message": "System updated to active status",
+    "created_at": "2026-01-09T08:09:40.121Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 10,
+  "fields": {
+    "message": "System updated to active status",
+    "created_at": "2026-01-09T08:09:46.643Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 11,
+  "fields": {
+    "message": "System updated to active status",
+    "created_at": "2026-01-09T08:09:53.182Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 12,
+  "fields": {
+    "message": "System updated to active status",
+    "created_at": "2026-01-09T08:10:10.103Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 13,
+  "fields": {
+    "message": "System updated to active status",
+    "created_at": "2026-01-09T08:13:36.534Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 14,
+  "fields": {
+    "message": "System updated to active status",
+    "created_at": "2026-01-09T08:13:40.968Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 15,
+  "fields": {
+    "message": "System updated to active status",
+    "created_at": "2026-01-09T08:26:06.910Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 16,
+  "fields": {
+    "message": "System updated to active status",
+    "created_at": "2026-01-09T08:29:18.332Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 17,
+  "fields": {
+    "message": "System \"Ticketing system\" has been updated.",
+    "created_at": "2026-01-09T08:41:21.740Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 18,
+  "fields": {
+    "message": "System updated to active status",
+    "created_at": "2026-01-09T08:41:26.821Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 19,
+  "fields": {
+    "message": "System \"Ticketing system\" has been updated.",
+    "created_at": "2026-01-09T08:59:49.846Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 20,
+  "fields": {
+    "message": "System updated to active status",
+    "created_at": "2026-01-09T08:59:54.212Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 21,
+  "fields": {
+    "message": "System \"Ticketing system\" has been updated.",
+    "created_at": "2026-01-12T01:31:01.002Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 22,
+  "fields": {
+    "message": "System updated to active status",
+    "created_at": "2026-01-12T01:31:05.247Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 23,
+  "fields": {
+    "message": "Employee super admin was updated.",
+    "created_at": "2026-01-12T01:40:42.129Z",
+    "is_read": false,
+    "user": null
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 24,
+  "fields": {
+    "message": "System updated to maintenance status",
+    "created_at": "2026-01-12T02:25:38.576Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 25,
+  "fields": {
+    "message": "System updated to active status",
+    "created_at": "2026-01-12T02:25:41.404Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 26,
+  "fields": {
+    "message": "System updated to maintenance status",
+    "created_at": "2026-01-12T02:36:36.858Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 27,
+  "fields": {
+    "message": "System updated to active status",
+    "created_at": "2026-01-12T02:36:39.190Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 28,
+  "fields": {
+    "message": "Employee employee user was updated.",
+    "created_at": "2026-01-12T02:58:39.802Z",
+    "is_read": false,
+    "user": null
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 29,
+  "fields": {
+    "message": "Employee Employee User was updated.",
+    "created_at": "2026-01-12T02:58:39.872Z",
+    "is_read": false,
+    "user": null
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 30,
+  "fields": {
+    "message": "Employee Employee User was updated.",
+    "created_at": "2026-01-12T03:01:49.255Z",
+    "is_read": false,
+    "user": null
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 31,
+  "fields": {
+    "message": "Edited employee Employee User",
+    "created_at": "2026-01-12T03:01:49.270Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 32,
+  "fields": {
+    "message": "Updated employee: Employee User",
+    "created_at": "2026-01-12T03:01:49.299Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 33,
+  "fields": {
+    "message": "Employee Employee User was updated.",
+    "created_at": "2026-01-12T03:33:19.209Z",
+    "is_read": false,
+    "user": null
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 34,
+  "fields": {
+    "message": "Edited employee Employee User",
+    "created_at": "2026-01-12T03:33:19.227Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 35,
+  "fields": {
+    "message": "Updated employee: Employee User",
+    "created_at": "2026-01-12T03:33:19.265Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 36,
+  "fields": {
+    "message": "Employee Sdsdsa Sdsadasd was added.",
+    "created_at": "2026-01-12T04:12:24.360Z",
+    "is_read": false,
+    "user": null
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 37,
+  "fields": {
+    "message": "Added employee Sdsdsa Sdsadasd",
+    "created_at": "2026-01-12T04:12:24.395Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 38,
+  "fields": {
+    "message": "Added new employee: Sdsdsa Sdsadasd",
+    "created_at": "2026-01-12T04:12:24.446Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 39,
+  "fields": {
+    "message": "Employee JSdsdsajj JSdsadasdj was added.",
+    "created_at": "2026-01-12T04:16:46.868Z",
+    "is_read": false,
+    "user": null
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 40,
+  "fields": {
+    "message": "Added employee JSdsdsajj JSdsadasdj",
+    "created_at": "2026-01-12T04:16:46.886Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 41,
+  "fields": {
+    "message": "Added new employee: JSdsdsajj JSdsadasdj",
+    "created_at": "2026-01-12T04:16:46.918Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 42,
+  "fields": {
+    "message": "Employee Sdsdsa Sdsadasd was deleted.",
+    "created_at": "2026-01-12T04:17:11.827Z",
+    "is_read": false,
+    "user": null
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 43,
+  "fields": {
+    "message": "Deleted employee Sdsdsa Sdsadasd",
+    "created_at": "2026-01-12T04:17:11.838Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 44,
+  "fields": {
+    "message": "Deleted employee: Sdsdsa Sadasdas Sdsadasd",
+    "created_at": "2026-01-12T04:17:11.866Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 45,
+  "fields": {
+    "message": "Employee EMPL User was added.",
+    "created_at": "2026-01-12T05:17:45.161Z",
+    "is_read": false,
+    "user": null
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 46,
+  "fields": {
+    "message": "Added employee EMPL User",
+    "created_at": "2026-01-12T05:17:45.199Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 47,
+  "fields": {
+    "message": "Added new employee: EMPL User",
+    "created_at": "2026-01-12T05:17:45.322Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 48,
+  "fields": {
+    "message": "Employee WSdsdsaqewqewq Sdsadasd was added.",
+    "created_at": "2026-01-12T07:45:22.798Z",
+    "is_read": false,
+    "user": null
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 49,
+  "fields": {
+    "message": "Added employee WSdsdsaqewqewq Sdsadasd",
+    "created_at": "2026-01-12T07:45:22.832Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 50,
+  "fields": {
+    "message": "Added new employee: WSdsdsaqewqewq Sdsadasd",
+    "created_at": "2026-01-12T07:45:22.899Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 51,
+  "fields": {
+    "message": "Employee DWSdsdsaqewqewqasdasdsa Jghfdgd was added.",
+    "created_at": "2026-01-12T07:52:46.408Z",
+    "is_read": false,
+    "user": null
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 52,
+  "fields": {
+    "message": "Added employee DWSdsdsaqewqewqasdasdsa Jghfdgd",
+    "created_at": "2026-01-12T07:52:46.435Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 53,
+  "fields": {
+    "message": "Added new employee: DWSdsdsaqewqewqasdasdsa Jghfdgd",
+    "created_at": "2026-01-12T07:52:46.504Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 54,
+  "fields": {
+    "message": "Employee Thhfgdsf Fefsdd was added.",
+    "created_at": "2026-01-13T02:04:44.557Z",
+    "is_read": false,
+    "user": null
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 55,
+  "fields": {
+    "message": "Added employee Thhfgdsf Fefsdd",
+    "created_at": "2026-01-13T02:04:44.846Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 56,
+  "fields": {
+    "message": "Added new employee: Thhfgdsf Fefsdd",
+    "created_at": "2026-01-13T02:04:45.116Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 57,
+  "fields": {
+    "message": "Employee Rerada Dfsdfsf was added.",
+    "created_at": "2026-01-13T02:14:34.822Z",
+    "is_read": false,
+    "user": null
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 58,
+  "fields": {
+    "message": "Added employee Rerada Dfsdfsf",
+    "created_at": "2026-01-13T02:14:34.842Z",
+    "is_read": false,
+    "user": 1
+  }
+},
+{
+  "model": "notifications.notification",
+  "pk": 59,
+  "fields": {
+    "message": "Added new employee: Rerada Dfsdfsf",
+    "created_at": "2026-01-13T02:14:34.878Z",
+    "is_read": false,
+    "user": 1
+  }
+}
+]
