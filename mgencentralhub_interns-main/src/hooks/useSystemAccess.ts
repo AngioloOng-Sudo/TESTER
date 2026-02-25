@@ -200,6 +200,8 @@ export function useSystemAccess({
           owner_employee_id: app.owner_employee_id || null,
           status: app.status,
           status_custom_label: app.status_custom_label,
+          status_description: app.status_description ?? "",
+
         };
       });
 
@@ -236,6 +238,7 @@ export function useSystemAccess({
           owner_employee_id: null,
           status: module.status,
           status_custom_label: module.status_custom_label,
+          status_description: module.status_description ?? "",
         }));
 
       setAllSystems([...appsMappedData, ...modulesMappedData]);
@@ -358,19 +361,17 @@ export function useSystemAccess({
         const payload: any = {};
         if (newStatus === "active") {
           payload.status = "active"; payload.is_active = true;
-          payload.isUnderMaintenance = false; payload.scheduled_at = null;
+          payload.scheduled_at = null;
         } else if (newStatus === "maintenance") {
           payload.status = "maintenance"; payload.is_active = false;
-          payload.isUnderMaintenance = true; payload.scheduled_at = null;
+          payload.scheduled_at = null;
         } else if (newStatus === "scheduled") {
           const tomorrow = new Date();
           tomorrow.setDate(tomorrow.getDate() + 1);
           payload.status = "scheduled"; payload.is_active = false;
           payload.scheduled_at = tomorrow.toISOString().split("T")[0];
-          payload.isUnderMaintenance = false;
         } else if (newStatus === "inactive") {
           payload.status = "inactive"; payload.is_active = false;
-          payload.isUnderMaintenance = false;
           payload.is_under_maintenance = false; payload.scheduled_at = null;
         }
         await api.patch(`/inventory/apps/${id}/`, payload);
@@ -407,8 +408,10 @@ export function useSystemAccess({
         system_icon_url: data.system.system_icon_url ?? null,
         system_icon_path: data.system.system_icon_path ?? null,
         allowed_departments: data.system.accessDepartments || [],
-        status: data.system.rawStatus || "active",
-        is_active: data.system.rawStatus === "active",
+        status: data.system.status || "active",
+        status_custom_label: data.system.status_custom_label ?? "",
+        status_description: data.system.status_description ?? "",
+        is_active: data.system.isActive,
         ...(data.newCategoryName && { new_category_name: data.newCategoryName }),
       };
       await api.post("/inventory/apps/", payload);
@@ -502,10 +505,11 @@ export function useSystemAccess({
       system_icon_url: (data.system as any).system_icon_url ?? null,
       system_icon_path: (data.system as any).system_icon_path ?? null,
       is_active: data.system.isActive,
-      isUnderMaintenance: data.system.isUnderMaintenance,
       allowed_departments: data.system.accessDepartments || [],
       status: data.system.status,
       status_custom_label: data.system.status_custom_label,
+      status_description: data.system.status_description ?? "",
+
     };
     await api.patch(`/inventory/apps/${selectedSystem.id}/`, payload, {
       headers: { Authorization: `Bearer ${token}` },
@@ -667,12 +671,12 @@ export function useSystemAccess({
   const filtersForDisplay = useMemo(() => {
     const main = dynamicFilters.filter((f) => mainFilterIds.has(f.id));
     let extra = dynamicFilters.filter((f) => !mainFilterIds.has(f.id));
-    
+
     // Employees don't have extra filters
     if (role !== "admin") {
       extra = [];
     }
-    
+
     const activeIsMain = mainFilterIds.has(activeFilter);
     const activeFilterObj = dynamicFilters.find((f) => f.id === activeFilter);
     const visible = [...main];

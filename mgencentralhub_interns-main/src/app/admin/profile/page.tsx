@@ -58,6 +58,11 @@ interface UserData {
   job_title_name?: string;
 }
 
+interface NotificationPreferenceData {
+  allowPushNotifications: boolean;
+  allowEmailNotifications: boolean;
+}
+
 // Validation types
 interface ValidationErrors {
   firstName?: string;
@@ -132,6 +137,7 @@ export default function ProfilePage() {
 
   const [activeTab, setActiveTab] = useState("profile");
   const [isLoading, setIsLoading] = useState(false);
+  const [isSavingNotifications, setIsSavingNotifications] = useState(false);
   const [isFetching, setIsFetching] = useState(true);
   const [successMessage, setSuccessMessage] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -197,13 +203,11 @@ export default function ProfilePage() {
   // Notifications
   const [originalNotifications, setOriginalNotifications] = useState({
     emailUpdates: true,
-    securityAlerts: true,
     pushNotifications: true,
   });
 
   const [notifications, setNotifications] = useState({
     emailUpdates: true,
-    securityAlerts: true,
     pushNotifications: true,
   });
 
@@ -239,7 +243,6 @@ export default function ProfilePage() {
   const hasNotificationChanges = () => {
     return (
       notifications.emailUpdates !== originalNotifications.emailUpdates ||
-      notifications.securityAlerts !== originalNotifications.securityAlerts ||
       notifications.pushNotifications !== originalNotifications.pushNotifications
     );
   };
@@ -324,6 +327,19 @@ export default function ProfilePage() {
         console.error("Failed to fetch user profile", error);
       } finally {
         setIsFetching(false);
+      }
+
+      try {
+        const preferencesResponse = await api.get("/notifications/preferences/");
+        const preferenceData = preferencesResponse.data as NotificationPreferenceData;
+        const fetchedNotifications = {
+          emailUpdates: !!preferenceData.allowEmailNotifications,
+          pushNotifications: !!preferenceData.allowPushNotifications,
+        };
+        setNotifications(fetchedNotifications);
+        setOriginalNotifications(fetchedNotifications);
+      } catch (error) {
+        console.error("Failed to fetch notification preferences", error);
       }
     };
 
@@ -618,6 +634,34 @@ export default function ProfilePage() {
       setSuccessMessage(msg);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleSaveNotifications = async () => {
+    setIsSavingNotifications(true);
+    try {
+      const response = await api.patch("/notifications/preferences/", {
+        allowPushNotifications: notifications.pushNotifications,
+        allowEmailNotifications: notifications.emailUpdates,
+      });
+      const preferenceData = response.data as NotificationPreferenceData;
+      const savedNotifications = {
+        emailUpdates: !!preferenceData.allowEmailNotifications,
+        pushNotifications: !!preferenceData.allowPushNotifications,
+      };
+      setNotifications(savedNotifications);
+      setOriginalNotifications(savedNotifications);
+      toast({
+        title: "Success",
+        variant: "success",
+        description: "Notification preferences updated",
+      });
+    } catch (error) {
+      console.error("Failed to update notification preferences", error);
+      setSuccessMessage("Failed to update notification preferences");
+      setTimeout(() => setSuccessMessage(""), 3000);
+    } finally {
+      setIsSavingNotifications(false);
     }
   };
 
@@ -1127,16 +1171,18 @@ export default function ProfilePage() {
                           className="w-full sm:w-auto"
                           variant="cancel"
                           onClick={() => setNotifications({ ...originalNotifications })}
+                          disabled={isSavingNotifications}
                         >
                           Cancel
                         </Button>
                       )}
                       <Button
+                        onClick={handleSaveNotifications}
                         className="w-full sm:w-auto"
-                        disabled={!hasNotificationChanges()}
+                        disabled={!hasNotificationChanges() || isSavingNotifications}
                         variant="confirm"
                       >
-                        Save Preferences
+                        {isSavingNotifications ? "Saving..." : "Save Preferences"}
                       </Button>
                     </div>
                   </CardContent>

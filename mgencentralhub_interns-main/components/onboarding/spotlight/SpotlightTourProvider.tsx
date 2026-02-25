@@ -96,16 +96,44 @@ export function SpotlightTourProvider({ children }: { children: ReactNode }) {
 
   // ── Live position tracker: re-measures element every frame so spotlight
   //    stays glued even if page reflows (e.g. sticky navbar changes height)
+  const previousRectRef = useRef<SpotlightRect | null>(null);
+  const isTrackingRef = useRef(false);
+
   const startTracking = useCallback((selector: string) => {
+    // Prevent multiple tracking sessions
+    if (isTrackingRef.current) {
+      return;
+    }
+    isTrackingRef.current = true;
+    
     const tick = () => {
+      // Check if tracking should stop
+      if (!isTrackingRef.current) {
+        return;
+      }
+      
       const rect = measureElement(selector);
-      if (rect) setTargetRect(rect);
+      // Only update if rect exists AND is different from previous
+      if (rect) {
+        const prev = previousRectRef.current;
+        const rectChanged = !prev || 
+          rect.top !== prev.top || 
+          rect.left !== prev.left ||
+          rect.width !== prev.width ||
+          rect.height !== prev.height;
+        
+        if (rectChanged) {
+          previousRectRef.current = rect;
+          setTargetRect(rect);
+        }
+      }
       trackingRafRef.current = requestAnimationFrame(tick);
     };
     trackingRafRef.current = requestAnimationFrame(tick);
   }, []);
 
   const stopTracking = useCallback(() => {
+    isTrackingRef.current = false;
     if (trackingRafRef.current !== null) {
       cancelAnimationFrame(trackingRafRef.current);
       trackingRafRef.current = null;

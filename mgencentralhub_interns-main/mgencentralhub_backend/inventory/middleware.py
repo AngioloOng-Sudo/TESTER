@@ -78,7 +78,14 @@ class ModuleAccessControlMiddleware(MiddlewareMixin):
                     'message': 'The Manage Clients module is currently inactive.',
                     'module': 'manage_clients'
                 }, status=403)
-        
+        if path.startswith ('/api/auth/departments/') and request.method in ['POST', 'PUT', 'PATCH', 'DELETE']:
+            if not self._get_module_status('manage_departments'):
+                return JsonResponse({
+                    'error': 'Module Disabled',
+                    'message': 'The Manage Departments module is currently inactive.',
+                    'module': 'manage_departments'
+                }, status=403)
+
         # Check manage products module
         if '/products/' in path and any([
             path.startswith('/api/marketplace/products/'),

@@ -130,6 +130,7 @@ export default function EditSystemModal({
 
   // Icon upload state
   const [iconMode, setIconMode] = useState<"upload" | "url">("upload");
+  const [urlFocused, setUrlFocused] = useState(false);
   const [iconFile, setIconFile] = useState<File | null>(null);
   const [iconPreview, setIconPreview] = useState<string>("");
 
@@ -307,7 +308,7 @@ export default function EditSystemModal({
         if (!strictUrlPattern.test(val)) {
           setFieldErrors((prev) => ({
             ...prev,
-            url: "Please enter a valid URL (e.g. https://example.com).",
+            url: "Valid URL Format (e.g. https://example.com).",
           }));
         } else {
           try {
@@ -538,10 +539,11 @@ export default function EditSystemModal({
       icon: "",
     };
 
-    if (/\p{Extended_Pictographic}/u.test(formData.title)) {
+    if (!formData.title.trim()) {
+      newFieldErrors.title = "System name is required.";
+    } else if (/\p{Extended_Pictographic}/u.test(formData.title)) {
       newFieldErrors.title = "Emojis are not allowed in System Name.";
     }
-
     if (!formData.url.trim()) {
       newFieldErrors.url = "System URL is required.";
     } else {
@@ -828,6 +830,7 @@ export default function EditSystemModal({
                 </Label>
                 <Input
                   id="title"
+                  title="Please enter system name"
                   className={`h-10 ${fieldErrors.title ? "border-red-500 border-2 focus-visible:ring-red-500" : ""}`}
                   placeholder="e.g., HR Management"
                   value={formData.title}
@@ -838,10 +841,16 @@ export default function EditSystemModal({
                         ...prev,
                         title: "Emojis are not allowed in System Name.",
                       }));
+                    } else if (!val.trim()) {
+                      setFieldErrors((prev) => ({
+                        ...prev,
+                        title: "System name is required.",
+                      }));
                     } else {
                       setFieldErrors((prev) => ({ ...prev, title: "" }));
                     }
-                    handleChange("title", val);
+                    setFormData((prev) => ({ ...prev, title: val }));
+                    setError("");
                   }}
                   onBlur={(e) => {
                     if (!e.target.value.trim()) {
@@ -855,7 +864,7 @@ export default function EditSystemModal({
                 />
                 <div className="flex justify-between items-center">
                   {fieldErrors.title ? (
-                    <p className="text-red-500 text-xs font-semibold">{fieldErrors.title}</p>
+                    <p className="text-red-500 text-xs font-semibold mt-0.5">{fieldErrors.title}</p>
                   ) : (
                     <span />
                   )}
@@ -871,15 +880,25 @@ export default function EditSystemModal({
                 <Input
                   id="url"
                   type="url"
+                  title="Please enter URL link"
                   className={`h-10 ${fieldErrors.url ? "border-red-500 border-2" : ""}`}
                   placeholder="https://example.com"
                   value={formData.url || ""}
                   onChange={(e) => handleChange("url", e.target.value)}
-                  onBlur={(e) => handleChange("url", e.target.value)}
+                  onFocus={() => setUrlFocused(true)}
+                  onBlur={(e) => {
+                    setUrlFocused(false);
+                    handleChange("url", e.target.value);
+                  }}
                 />
-                {fieldErrors.statusCustomLabel && (
+                {urlFocused && !fieldErrors.url && (
+                  <p className="text-xs font-semibold text-muted-foreground mt-0.5">
+                    Valid URL format: <span className="font-medium">https://example.com</span>
+                  </p>
+                )}
+                {fieldErrors.url && (
                   <p className="text-red-500 text-xs font-semibold mt-0.5">
-                    {fieldErrors.statusCustomLabel}
+                    {fieldErrors.url}
                   </p>
                 )}
               </div>
@@ -986,9 +1005,19 @@ export default function EditSystemModal({
               ) : (
                 <Input
                   type="url"
+                  title="Please enter system icon URL"
                   placeholder="https://example.com/icon.png"
                   value={formData.iconUrl || formData.systemIconUrl}
                   onChange={(e) => handleChange("iconUrl", e.target.value)}
+                  onBlur={(e) => {
+                    const val = e.target.value.trim();
+                    if (!val && !formData.systemIconUrl.trim()) {
+                      setFieldErrors((prev) => ({
+                        ...prev,
+                        icon: "System icon is required.",
+                      }));
+                    }
+                  }}
                   className={fieldErrors.icon ? "border-red-500 border-2" : ""}
                 />
               )}
@@ -1177,9 +1206,9 @@ export default function EditSystemModal({
                           handleChange("statusCustomLabel", e.target.value)
                         }
                       />
-                      {fieldErrors.url && (
+                      {fieldErrors.statusCustomLabel && (
                         <p className="text-red-500 text-xs font-semibold mt-0.5">
-                          {fieldErrors.url}
+                          {fieldErrors.statusCustomLabel}
                         </p>
                       )}
                       <p className="text-xs text-muted-foreground">
@@ -1205,8 +1234,8 @@ export default function EditSystemModal({
                   className="sm:gap-2"
                   title="Delete System"
                 >
-                  <Trash2 className="w-4 h-4" />
-                  <span className="hidden sm:inline">Delete</span>
+                    <Trash2 className="w-4 h-4" />
+                    <span className="hidden sm:inline">Delete</span>
                 </Button>
               )}
             </div>

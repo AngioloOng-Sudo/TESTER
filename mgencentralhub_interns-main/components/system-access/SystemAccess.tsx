@@ -4,6 +4,7 @@ import { useCallback } from "react";
 import { motion, Variants } from "framer-motion";
 import { System } from "@/src/types/system";
 import SystemStatsCards from "@/components/SystemStatsCards";
+import SystemAnalyticsCards from "@/components/admin/analytics/SystemAnalyticsCards";
 
 import { useSystemAccess, ExtendedSystem } from "@/src/hooks/useSystemAccess";
 import { SystemAccessControls } from "./SystemAccessControls";
@@ -26,7 +27,7 @@ const sectionVariants: Variants = {
 
 const LIST_PAGE_SIZE = 5;
 const MOBILE_GRID_PAGE_SIZE = 2;
-const DESKTOP_GRID_PAGE_SIZE = 8; // Add this line
+const DESKTOP_GRID_PAGE_SIZE = 8; // Add this linee
 
 export interface SystemAccessProps {
   role: "admin" | "employee" | "it_employee" | "hr_employee";
@@ -87,13 +88,7 @@ export default function SystemAccess({
         variants={containerVariants}
         data-tour="system-grid"
       >
-        {/* Stats ── data-tour="stats-cards" */}
-        <motion.div variants={sectionVariants} data-tour="stats-cards">
-          <SystemStatsCards
-            analytics={ctx.analytics}
-            isLoading={ctx.isLoading}
-          />
-        </motion.div>
+
 
         {/* Favourites ── data-tour="favorites-section" */}
         <motion.div variants={sectionVariants} data-tour="favorites-section">

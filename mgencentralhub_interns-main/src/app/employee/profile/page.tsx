@@ -793,13 +793,6 @@ export default function EmployeeProfilePage() {
                   <Bell className="h-4 w-4 shrink-0 md:hidden" />
                   <span className="hidden md:inline">Notifications</span>
                 </TabsTrigger>
-                <TabsTrigger
-                  value="preferences"
-                  className="flex flex-1 items-center justify-center gap-2 h-full data-[state=active]:bg-white dark:data-[state=active]:bg-gray-700 data-[state=active]:shadow-sm rounded-lg transition-all"
-                >
-                  <Settings className="h-4 w-4 shrink-0 md:hidden" />
-                  <span className="hidden md:inline">Preferences</span>
-                </TabsTrigger>
               </TabsList>
 
               {/* --- PROFILE TAB --- */}
@@ -888,7 +881,7 @@ export default function EmployeeProfilePage() {
                           <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400 pointer-events-none" />
                         </div>
                         <p className="text-xs text-gray-500">
-                          Email cannot be changed. Contact Admin for assistance.
+                          You can't change your email address. Please reach out to an admin for assistance.
                         </p>
                       </div>
 

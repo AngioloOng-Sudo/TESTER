@@ -13,6 +13,7 @@ interface ComingSoonCardProps {
   isAdmin?: boolean;
   iconUrl?: string;
   statusCustomLabel?: string; // ✅
+  statusDescription?: string;
 }
 
 export default function ComingSoonCard({
@@ -25,6 +26,7 @@ export default function ComingSoonCard({
   isAdmin = false,
   iconUrl,
   statusCustomLabel, // ✅ destructured
+  statusDescription,
 }: ComingSoonCardProps) {
   const system = {
     id: `coming_${title}`,
@@ -39,6 +41,7 @@ export default function ComingSoonCard({
       : badgeText === "Coming Soon" ? "scheduled"
         : "maintenance",
     status_custom_label: statusCustomLabel || "", // ✅ no syntax error
+    status_description: statusDescription || "",
     comingSoonDate: typeof scheduledDate === "string"
       ? scheduledDate
       : scheduledDate ? new Date(scheduledDate).toISOString() : "",

@@ -8,7 +8,8 @@ from django.shortcuts import get_object_or_404
 from django.utils.text import slugify
 from django.db import transaction
 from django.http import JsonResponse
-from .models import FavoriteApp, App, AppCategory, ExternalAppCredentials  # Removed AppAccessPolicy, AppDirectAccess imports
+# Removed AppAccessPolicy, AppDirectAccess imports
+from .models import FavoriteApp, App, AppCategory, ExternalAppCredentials
 from .serializers import AppSerializer, ExternalAppCredentialsSerializer, DecryptedCredentialSerializer, FavoriteAppSerializer, PersonalAppSerializer
 from django.db import IntegrityError
 from .module_models import SystemModule
@@ -19,10 +20,14 @@ from types import SimpleNamespace
 from inventory.services.system_icons import upload_system_icon, delete_system_icon
 
 # Helper function to check if user is admin
+
+
 def is_user_admin(user):
     return getattr(user, 'system_role', '') == 'admin' or getattr(user, 'is_superuser', False)
 
 # --- Simplified Core Access Logic ---
+
+
 def get_accessible_apps(user):
     if not user.is_authenticated:
         return App.objects.none()
@@ -30,7 +35,7 @@ def get_accessible_apps(user):
     # Option 1: Admin sees all global apps only (current behavior)
     if is_user_admin(user):
         return App.objects.filter(is_personal=False).order_by("app_name")
-    
+
     # Option 2: If admins should also see their personal apps, use this instead:
     # if is_user_admin(user):
     #     return App.objects.filter(
@@ -91,12 +96,12 @@ class AppViewSet(viewsets.ModelViewSet):
 
     def get_queryset(self):
         return get_accessible_apps(self.request.user)
-    
+
     def get_serializer_context(self):
         context = super().get_serializer_context()
         context.update({'request': self.request})
         return context
-    
+
     def get_serializer_class(self):
         user = self.request.user
 
@@ -146,16 +151,20 @@ class AppViewSet(viewsets.ModelViewSet):
 
         # Personal app ownership check - NO ADMIN OVERRIDE
         if app.is_personal and app.owner_employee != user:
-            raise permissions.PermissionDenied("You can only edit your own personal systems")
+            raise permissions.PermissionDenied(
+                "You can only edit your own personal systems")
 
         # Global apps: admin-only
         if not app.is_personal and not is_admin:
-            raise permissions.PermissionDenied("Only admins can edit global apps")
+            raise permissions.PermissionDenied(
+                "Only admins can edit global apps")
 
         new_status = serializer.validated_data.get('status')
         custom_label = serializer.validated_data.get('status_custom_label')
         if new_status == 'others':
             print(f" Updating App {app.id} to Custom Status: {custom_label}")
+
+        new_status = serializer.validated_data.get('status_description')
 
         # Handle icon replacement - delete old file if replaced
         old_path = app.system_icon_path
@@ -169,7 +178,7 @@ class AppViewSet(viewsets.ModelViewSet):
             delete_system_icon(old_path)
 
         serializer.save()
-        
+
     def destroy(self, request, *args, **kwargs):
         app_id = kwargs.get("pk")
         user = request.user
@@ -189,7 +198,8 @@ class AppViewSet(viewsets.ModelViewSet):
                     pk=app_id
                 )
         except Exception:
-            raise permissions.PermissionDenied("App not found or you don't have permission to delete it")
+            raise permissions.PermissionDenied(
+                "App not found or you don't have permission to delete it")
 
         # Delete Supabase icon if exists
         if app.system_icon_path:
@@ -198,7 +208,7 @@ class AppViewSet(viewsets.ModelViewSet):
         # Explicit deletes first - keeping only models that still exist
         ExternalAppCredentials.objects.filter(app=app).delete()
         FavoriteApp.objects.filter(app=app).delete()
-        
+
         # These can be removed if models are deleted
         # AppAccessPolicy.objects.filter(app=app).delete()
         # AppDirectAccess.objects.filter(app=app).delete()
@@ -212,16 +222,17 @@ class AppViewSet(viewsets.ModelViewSet):
     def force_delete(self, request, pk=None):
         user = request.user
         is_admin = is_user_admin(user)
-        
+
         if not is_admin:
-            raise permissions.PermissionDenied("Only admins can force-delete apps")
-        
+            raise permissions.PermissionDenied(
+                "Only admins can force-delete apps")
+
         app = App.objects.filter(pk=pk, is_personal=False).first()
 
         # If app does not exist or is personal, treat as already deleted
         if not app:
             return Response(status=status.HTTP_204_NO_CONTENT)
-            
+
         # Block force-delete on personal apps (even for admins)
         if app.is_personal:
             raise permissions.PermissionDenied(
@@ -235,7 +246,7 @@ class AppViewSet(viewsets.ModelViewSet):
         # Explicit cleanup
         ExternalAppCredentials.objects.filter(app=app).delete()
         FavoriteApp.objects.filter(app=app).delete()
-        
+
         # These can be removed if models are deleted
         # AppAccessPolicy.objects.filter(app=app).delete()
         # AppDirectAccess.objects.filter(app=app).delete()
@@ -269,7 +280,8 @@ class AppViewSet(viewsets.ModelViewSet):
                 Q(description__icontains=q_norm)
             )
 
-        serializer = self.get_serializer(qs, many=True, context={"request": request})
+        serializer = self.get_serializer(
+            qs, many=True, context={"request": request})
         results = serializer.data
 
         def score(x):
@@ -282,11 +294,12 @@ class AppViewSet(viewsets.ModelViewSet):
 
         results.sort(key=score)
         return Response({"results": results})
-        
+
     def retrieve(self, request, *args, **kwargs):
         # get_object() uses get_queryset() which already filters visibility
         return super().retrieve(request, *args, **kwargs)
-    
+
+
 class FavoriteAppViewSet(viewsets.ModelViewSet):
     serializer_class = FavoriteAppSerializer
     permission_classes = [permissions.IsAuthenticated]
@@ -323,11 +336,12 @@ class FavoriteAppViewSet(viewsets.ModelViewSet):
             if app_id:
                 # OPTIMIZED: Single query with ownership check
                 app = get_object_or_404(App, pk=app_id)
-                
+
                 # Check visibility rules
                 if app.is_personal and app.owner_employee != request.user:
-                    raise permissions.PermissionDenied("You cannot favorite this personal system.")
-                
+                    raise permissions.PermissionDenied(
+                        "You cannot favorite this personal system.")
+
                 filters["app_id"] = app_id
             else:
                 module = get_object_or_404(SystemModule, pk=module_id)
@@ -360,7 +374,7 @@ class FavoriteAppViewSet(viewsets.ModelViewSet):
 
 class CredentialViewSet(viewsets.ModelViewSet):
     permission_classes = [permissions.IsAuthenticated]
-    
+
     def get_queryset(self):
         if self.request.user.__class__.__name__ != 'Employee':
             return ExternalAppCredentials.objects.none()

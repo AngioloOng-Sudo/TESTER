@@ -130,7 +130,7 @@ export function SystemAccessMaintenanceSection({
                             scheduledDate={system.comingSoonDate || "TBA"}
                             badgeText={
                               system.rawStatus === "maintenance"
-                                ? "Unavailable"
+                                ? system.status_custom_label || "Unavailable"
                                 : system.rawStatus === "scheduled"
                                   ? "Coming Soon"
                                   : system.status_custom_label || "Unavailable"
@@ -138,6 +138,7 @@ export function SystemAccessMaintenanceSection({
                             isAdmin={false}
                             iconUrl={system.iconUrl}
                             statusCustomLabel={system.status_custom_label || ""}
+                            statusDescription={system.status_description || ""}
                           />
                         ) : (
                           <motion.div
@@ -162,13 +163,15 @@ export function SystemAccessMaintenanceSection({
                               scheduledDate={system.comingSoonDate || "TBA"}
                               badgeText={
                                 system.rawStatus === "maintenance"
-                                  ? "Unavailable"
+                                  ? system.status_custom_label || "Unavailable"
                                   : system.rawStatus === "scheduled"
                                     ? "Coming Soon"
                                     : system.status_custom_label || "Unavailable"
                               }
                               isAdmin={true}
                               iconUrl={system.iconUrl}
+                              statusCustomLabel={system.status_custom_label || ""}
+                              statusDescription={system.status_description || ""}
                             />
                             <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex gap-1 z-20">
                               <button
@@ -259,7 +262,7 @@ export function SystemAccessMaintenanceSection({
                             </td>
                             <td className="px-6 py-4 align-middle text-gray-500">
                               {isMaintenance ? (
-                                system.status_custom_label || "Under Maintenance"
+                                system.status_description || system.status_custom_label || "Under Maintenance"
                               ) : (
                                 <div className="flex items-center gap-2">
                                   <CalendarClock size={16} className="text-blue-500" />

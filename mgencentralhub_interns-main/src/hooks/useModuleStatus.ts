@@ -130,6 +130,13 @@ export function useManageProductsStatus() {
 }
 
 /**
+ * Hook specifically for manage departments module
+ */
+export function useManageDepartmentsStatus() {
+  return useModuleStatus('manage_departments');
+}
+
+/**
  * Hook to check if any marketplace-related modules are affected
  */
 export function useMarketplaceModules() {

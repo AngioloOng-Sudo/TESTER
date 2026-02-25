@@ -19,6 +19,10 @@ from .views import (
     DebugUserView,
     RoleViewSet,
     AccessLogListView,
+    AdminAnalyticsOverviewView,
+    AdminAnalyticsTrendsView,
+    AdminAnalyticsSystemsView,
+    AdminAnalyticsUsersView,
 )
 
 from .password_reset_views import (
@@ -73,6 +77,12 @@ urlpatterns = [
 
     # 🪵 Access logs
     path('admin/access-logs/', AccessLogListView.as_view(), name='access-logs'),
+
+    # 📊 Admin Analytics
+    path('admin/analytics/overview/', AdminAnalyticsOverviewView.as_view(), name='admin-analytics-overview'),
+    path('admin/analytics/trends/', AdminAnalyticsTrendsView.as_view(), name='admin-analytics-trends'),
+    path('admin/analytics/systems/', AdminAnalyticsSystemsView.as_view(), name='admin-analytics-systems'),
+    path('admin/analytics/users/', AdminAnalyticsUsersView.as_view(), name='admin-analytics-users'),
 
     # 🛠 Debug
 

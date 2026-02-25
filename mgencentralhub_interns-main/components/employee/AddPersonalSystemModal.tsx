@@ -76,6 +76,7 @@ export default function AddPersonalSystemModal({
       ...prev,
       [field]: value,
     }));
+
     if (field === "url") {
       const val = value.trim();
       if (!val) {
@@ -83,7 +84,7 @@ export default function AddPersonalSystemModal({
       } else {
         const strictUrlPattern = /^https?:\/\/[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}(\/.*)?$/;
         if (!strictUrlPattern.test(val)) {
-          setErrors((prev) => ({ ...prev, url: "Valid URL (e.g. https://example.com)." }));
+          setErrors((prev) => ({ ...prev, url: "Please enter a valid URL (e.g. https://example.com)." }));
         } else {
           try {
             const parsed = new URL(val);
@@ -92,14 +93,14 @@ export default function AddPersonalSystemModal({
             if (!["http:", "https:"].includes(parsed.protocol)) {
               setErrors((prev) => ({ ...prev, url: "URL must start with https:// or http://" }));
             } else if (!parsed.hostname || !parsed.hostname.includes(".") || parsed.hostname.endsWith(".")) {
-              setErrors((prev) => ({ ...prev, url: "Valid URL (e.g. https://example.com)." }));
+              setErrors((prev) => ({ ...prev, url: "Please enter a valid URL (e.g. https://example.com)." }));
             } else if (tld.length < 2) {
               setErrors((prev) => ({ ...prev, url: "URL has an invalid domain extension (e.g. use .com, .org)." }));
             } else {
               setErrors((prev) => ({ ...prev, url: "" }));
             }
           } catch {
-            setErrors((prev) => ({ ...prev, url: "Valid URL (e.g. https://example.com)." }));
+            setErrors((prev) => ({ ...prev, url: "Please enter a valid URL (e.g. https://example.com)." }));
           }
         }
       }
@@ -133,79 +134,29 @@ export default function AddPersonalSystemModal({
     setErrors((prev) => ({ ...prev, [field]: "" }));
   };
 
-  const MAX_FILE_SIZE_MB = 2;
-  const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
-  const MIN_DIM = 64;
-  const MAX_DIM = 256;
-
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] || null;
 
-    if (!file) {
-      setIconFile(null);
-      setIconPreview("");
-      return;
-    }
-
-    // ✅ Type validation
-    const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
-    if (!allowedTypes.includes(file.type)) {
-      setErrors(prev => ({
-        ...prev,
-        icon: "Only JPG, PNG, or WEBP files are allowed.",
-      }));
-      e.target.value = "";
-      return;
-    }
-
-    // ✅ Size validation
-    if (file.size > MAX_FILE_SIZE_BYTES) {
-      setErrors(prev => ({
-        ...prev,
-        icon: `Image exceeds ${MAX_FILE_SIZE_MB}MB limit.`,
-      }));
-      e.target.value = "";
-      return;
-    }
-
-    // ✅ Dimension validation
-    const img = new Image();
-    const objectUrl = URL.createObjectURL(file);
-
-    img.onload = () => {
-      const { width, height } = img;
-
-      if (
-        width < MIN_DIM ||
-        height < MIN_DIM ||
-        width > MAX_DIM ||
-        height > MAX_DIM
-      ) {
-        setErrors(prev => ({
+    if (file) {
+      const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+      if (!allowedTypes.includes(file.type)) {
+        setErrors((prev) => ({
           ...prev,
-          icon: `Image dimensions must be between ${MIN_DIM}×${MIN_DIM} and ${MAX_DIM}×${MAX_DIM}px.`,
+          icon: "Only JPG, PNG, or WEBP files are allowed.",
         }));
-        URL.revokeObjectURL(objectUrl);
+        setIconFile(null);
+        setIconPreview("");
         e.target.value = "";
         return;
       }
-
-      // ✅ Valid file
-      setErrors(prev => ({ ...prev, icon: "" }));
+      setErrors((prev) => ({ ...prev, icon: "" }));
       setIconFile(file);
-      setIconPreview(objectUrl);
-    };
-
-    img.onerror = () => {
-      setErrors(prev => ({
-        ...prev,
-        icon: "Invalid image file.",
-      }));
-      URL.revokeObjectURL(objectUrl);
-      e.target.value = "";
-    };
-
-    img.src = objectUrl;
+      const previewUrl = URL.createObjectURL(file);
+      setIconPreview(previewUrl);
+    } else {
+      setIconFile(null);
+      setIconPreview("");
+    }
   };
 
   const handleClose = () => {
@@ -233,7 +184,11 @@ export default function AddPersonalSystemModal({
     const newErrors: FormErrors = { title: "", url: "", icon: "" };
 
     if (!formData.title.trim()) {
-      newErrors.title = "System name is required.";
+      newErrors.title = "System Name is required.";
+    }
+
+    if (!formData.url.trim()) {
+      newErrors.url = "System URL is required.";
     } else {
       const strictUrlPattern = /^https?:\/\/[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}(\/.*)?$/;
       if (!strictUrlPattern.test(formData.url.trim())) {
@@ -257,12 +212,12 @@ export default function AddPersonalSystemModal({
     }
 
     if (iconMode === "upload" && !iconFile) {
-      newErrors.icon = "System icon is required.";
+      newErrors.icon = "Please upload an image/icon file.";
     }
 
     if (iconMode === "url") {
       if (!formData.iconUrl.trim()) {
-        newErrors.icon = "System icon is required.";
+        newErrors.icon = "Image/Icon URL is required.";
       } else {
         try {
           const parsedUrl = new URL(formData.iconUrl);
@@ -363,7 +318,7 @@ export default function AddPersonalSystemModal({
             </h2>
             <p className="text-xs sm:text-sm text-muted-foreground mt-1">
               Add a new personal system to your workspace.
-            </p>
+            </p>zz
             <div className="mt-2 flex justify-center md:justify-start">
               <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[7px] md:text-xs font-medium bg-blue-600 text-white shadow-sm whitespace-nowrap">
                 Personal system • Only you can access
@@ -384,25 +339,20 @@ export default function AddPersonalSystemModal({
             {/* System Name & URL */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="title" className="font-semibold">
-                  System Name <span className="text-red-500 font-bold">*</span>
+                <Label htmlFor="title">
+                  System Name <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="title"
                   placeholder="e.g., My Dashboard"
                   value={formData.title}
                   onChange={(e) => handleChange("title", e.target.value)}
-                  onBlur={(e) => {
-                    if (!e.target.value.trim()) {
-                      setErrors((prev) => ({ ...prev, title: "System name is required." }));
-                    }
-                  }}
-                  className={errors.title ? "border-red-500 border-2" : ""}
+                  className={errors.title ? "border-destructive" : ""}
                   maxLength={20}
                 />
                 <div className="flex justify-between items-center">
                   {errors.title ? (
-                    <p className="text-red-500 text-xs font-semibold mt-0.5">{errors.title}</p>
+                    <p className="text-red-500 text-xs">{errors.title}</p>
                   ) : (
                     <span />
                   )}
@@ -410,10 +360,13 @@ export default function AddPersonalSystemModal({
                     {formData.title.length}/20
                   </p>
                 </div>
+                {errors.title && (
+                  <p className="text-red-500 text-xs pt-1">{errors.title}</p>
+                )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="url" className="font-semibold">
-                  System URL / Link <span className="text-red-500 font-bold">*</span>
+                <Label htmlFor="url">
+                  System URL <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="url"
@@ -422,10 +375,10 @@ export default function AddPersonalSystemModal({
                   value={formData.url || ""}
                   onChange={(e) => handleChange("url", e.target.value)}
                   onBlur={(e) => handleChange("url", e.target.value)}
-                  className={errors.url ? "border-red-500 border-2" : ""}
+                  className={errors.url ? "border-destructive" : ""}
                 />
                 {errors.url && (
-                  <p className="text-red-500 text-xs font-semibold mt-0.5">{errors.url}</p>
+                  <p className="text-red-500 text-xs pt-1">{errors.url}</p>
                 )}
               </div>
             </div>
@@ -490,15 +443,13 @@ export default function AddPersonalSystemModal({
                 {iconMode === "upload" && (
                   <div className="space-y-3">
                     <Label>Upload Icon</Label>
-                    <div className={`rounded-md ${errors.icon ? "border-2 border-red-500 p-0.5" : ""}`}>
-                      <Input
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        onChange={handleFileChange}
-                      />
-                    </div>
+                    <Input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handleFileChange}
+                    />
                     {errors.icon && (
-                      <p className="text-red-500 text-xs font-semibold mt-0.5">{errors.icon}</p>
+                      <p className="text-red-500 text-xs pt-1">{errors.icon}</p>
                     )}
 
                     {/* Preview */}
@@ -533,10 +484,10 @@ export default function AddPersonalSystemModal({
                       value={formData.iconUrl}
                       onChange={(e) => handleChange("iconUrl", e.target.value)}
                       onBlur={(e) => handleChange("iconUrl", e.target.value)}
-                      className={errors.icon ? "border-red-500 border-2" : ""}
+                      className={errors.icon ? "border-destructive" : ""}
                     />
                     {errors.icon && (
-                      <p className="text-red-500 text-xs font-semibold mt-0.5">
+                      <p className="text-red-500 text-xs pt-1">
                         {errors.icon}
                       </p>
                     )}

@@ -275,13 +275,12 @@ export default function EditPersonalSystemModal({
       setIconFile(file);
       setIconPreview(objectUrl);
 
-      // update form (force dirty + upload source)
       setFormData(prev => ({
         ...prev,
         iconSource: "upload",
         iconUrl: "",
         systemIconUrl: "",
-        systemIconPath: "__NEW_UPLOAD__",
+        systemIconPath: "__NEW_UPLOAD__", // keep dirty trigger
       }));
 
       handleChange("iconUrl", "");
@@ -323,7 +322,7 @@ export default function EditPersonalSystemModal({
       systemIconPath: null,
       isActive: true,
       isUnderMaintenance: false,
-      iconSource: "upload",
+      iconSource: "upload", 
     });
     onClose();
   };
@@ -340,6 +339,8 @@ export default function EditPersonalSystemModal({
     };
 
     // Validate fields
+    if (!formData.title.trim())
+      newFieldErrors.title = "System name is required.";
     if (!formData.url.trim()) {
       newFieldErrors.url = "System URL is required.";
     } else {
@@ -364,17 +365,11 @@ export default function EditPersonalSystemModal({
       }
     }
 
-    const hasExistingIcon = !!(system?.system_icon_url || system?.iconUrl);
-
-    if (iconMode === "upload" && !iconFile && !hasExistingIcon) {
-      newFieldErrors.icon = "System icon is required.";
-    }
-
     if (iconMode === "url") {
       const iconVal = (formData.iconUrl || formData.systemIconUrl || "").trim();
-      if (!iconVal && !hasExistingIcon) {
+      if (!iconVal) {
         newFieldErrors.icon = "Image/Icon URL is required.";
-      } else if (iconVal) {
+      } else {
         try {
           const parsedUrl = new URL(iconVal);
           const pathname = parsedUrl.pathname.toLowerCase();
@@ -453,27 +448,12 @@ export default function EditPersonalSystemModal({
       // Submit to parent component
       await onSubmit(system!.id, submitData);
 
-      setFormData((prev) => ({
-        ...prev,
-        systemIconUrl: finalIconUrl || prev.systemIconUrl,
-        iconUrl: iconMode === "url" ? (formData.iconUrl || formData.systemIconUrl) : prev.iconUrl,
-        systemIconPath: finalIconPath,
-      }));
-
-      if (finalIconUrl && iconMode === "upload") {
-        setIconPreview(finalIconUrl);
-      }
-
-      setOriginalData((prev) => prev ? ({
-        ...prev,
-        systemIconUrl: finalIconUrl || prev.systemIconUrl,
-        systemIconPath: finalIconPath,
-      }) : null);
+      setOriginalData({ ...formData });
       setIsDirty(false);
       setChangedFields(new Set());
 
       // Wait for submission to complete before showing notification
-      await new Promise((res) => setTimeout(res, 100));
+      await new Promise((res) => setTimeout(res, 300));
 
       // 🔔 Notification
       try {
@@ -519,6 +499,23 @@ export default function EditPersonalSystemModal({
     };
   }, [iconPreview]);
 
+  const hasExistingIconForUpdate = !!(
+    formData.systemIconUrl ||
+    formData.iconUrl ||
+    system?.system_icon_url ||
+    system?.iconUrl
+  );
+
+  const isUpdatePersonalSystemDisabled =
+    isLoading ||
+    !isDirty ||
+    !formData.title.trim() ||
+    !formData.url.trim() ||
+    (iconMode === "upload" && !iconFile && !hasExistingIconForUpdate) ||
+    (iconMode === "url" && !formData.iconUrl.trim() && !hasExistingIconForUpdate);
+
+
+
   if (!isOpen) return null;
 
   return (
@@ -556,25 +553,19 @@ export default function EditPersonalSystemModal({
             {/* System Name & URL */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div ref={titleRef} className="space-y-2">
-                <Label htmlFor="title" className="font-semibold">
-                  System Name <span className="text-red-500 font-bold">*</span>
+                <Label htmlFor="title">
+                  System Name <span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="title"
                   placeholder="e.g., Personal Dashboard"
                   value={formData.title}
                   onChange={(e) => handleChange("title", e.target.value)}
-                  onBlur={(e) => {
-                    if (!e.target.value.trim()) {
-                      setFieldErrors((prev) => ({ ...prev, title: "System name is required." }));
-                    }
-                  }}
-                  className={fieldErrors.title ? "border-red-500 border-2" : ""}
                   maxLength={20}
                 />
                 <div className="flex justify-between items-center">
                   {fieldErrors.title ? (
-                    <p className="text-red-500 text-xs font-semibold mt-0.5">{fieldErrors.title}</p>
+                    <p className="text-red-500 text-xs">{fieldErrors.title}</p>
                   ) : (
                     <span />
                   )}
@@ -582,10 +573,15 @@ export default function EditPersonalSystemModal({
                     {formData.title.length}/20
                   </p>
                 </div>
+                {fieldErrors.title && (
+                  <p className="text-red-500 text-xs pt-1">
+                    {fieldErrors.title}
+                  </p>
+                )}
               </div>
               <div ref={urlRef} className="space-y-2">
-                <Label htmlFor="url" className="font-semibold">
-                  System URL / Link <span className="text-red-500 font-bold">*</span>
+                <Label htmlFor="url">
+                  System URL<span className="text-destructive">*</span>
                 </Label>
                 <Input
                   id="url"
@@ -594,10 +590,10 @@ export default function EditPersonalSystemModal({
                   value={formData.url || ""}
                   onChange={(e) => handleChange("url", e.target.value)}
                   onBlur={(e) => handleChange("url", e.target.value)}
-                  className={fieldErrors.url ? "border-red-500 border-2" : ""}
+                  className={fieldErrors.url ? "border-destructive" : ""}
                 />
                 {fieldErrors.url && (
-                  <p className="text-red-500 text-xs font-semibold mt-0.5">{fieldErrors.url}</p>
+                  <p className="text-red-500 text-xs pt-1">{fieldErrors.url}</p>
                 )}
               </div>
             </div>
@@ -641,12 +637,13 @@ export default function EditPersonalSystemModal({
                         checked={iconMode === "upload"}
                         onChange={() => {
                           setIconMode("upload");
+
                           if (iconPreview && iconPreview.startsWith("blob:")) {
                             URL.revokeObjectURL(iconPreview);
                           }
+
                           setIconFile(null);
                           setIconPreview("");
-
 
                           setFormData(prev => ({
                             ...prev,
@@ -655,8 +652,10 @@ export default function EditPersonalSystemModal({
                             systemIconUrl: "",
                             systemIconPath: null
                           }));
-                          setFieldErrors((prev) => ({ ...prev, icon: "" }));
+
+                          setFieldErrors(prev => ({ ...prev, icon: "" }));
                         }}
+
                         className="w-4 h-4 accent-blue-600"
                       />
                       <Upload className="h-4 w-4 text-muted-foreground group-hover:text-primary" />
@@ -672,6 +671,7 @@ export default function EditPersonalSystemModal({
                         checked={iconMode === "url"}
                         onChange={() => {
                           setIconMode("url");
+
                           setIconFile(null);
 
                           if (iconPreview && iconPreview.startsWith("blob:")) {
@@ -679,14 +679,14 @@ export default function EditPersonalSystemModal({
                             setIconPreview("");
                           }
 
-
                           setFormData(prev => ({
                             ...prev,
-                            iconUrl: prev.systemIconUrl || prev.iconUrl || "",
+                            iconUrl: ""
                           }));
-                          setFieldErrors((prev) => ({ ...prev, icon: "" }));
 
+                          setFieldErrors(prev => ({ ...prev, icon: "" }));
                         }}
+                        
                         className="w-4 h-4 accent-blue-600"
                       />
                       <Link className="h-4 w-4 text-muted-foreground group-hover:text-primary" />
@@ -724,16 +724,14 @@ export default function EditPersonalSystemModal({
               {/* Upload UI */}
               {iconMode === "upload" ? (
                 <div className="space-y-2">
-                  <div className={`rounded-md ${fieldErrors.icon ? "border-2 border-red-500 p-0.5" : ""}`}>
-                    <Input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp"
-                      onChange={handleFileChange}
-                      className="cursor-pointer text-xs"
-                    />
-                  </div>
+                  <Input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={handleFileChange}
+                    className="cursor-pointer text-xs"
+                  />
                   {fieldErrors.icon && (
-                    <p className="text-red-500 text-xs font-semibold mt-0.5">
+                    <p className="text-destructive text-xs font-medium pt-1">
                       {fieldErrors.icon}
                     </p>
                   )}
@@ -746,13 +744,13 @@ export default function EditPersonalSystemModal({
                   <Input
                     type="url"
                     placeholder="https://example.com/icon.png"
-                    value={formData.iconUrl || formData.systemIconUrl || ""}
+                    value={formData.iconUrl || formData.systemIconUrl}
                     onChange={(e) => handleChange("iconUrl", e.target.value)}
                     onBlur={(e) => handleChange("iconUrl", e.target.value)}
-                    className={fieldErrors.icon ? "border-red-500 border-2" : ""}
+                    className={fieldErrors.icon ? "border-destructive" : ""}
                   />
                   {fieldErrors.icon && (
-                    <p className="text-red-500 text-xs font-semibold mt-0.5">
+                    <p className="text-destructive text-xs font-medium pt-1">
                       {fieldErrors.icon}
                     </p>
                   )}
@@ -781,9 +779,8 @@ export default function EditPersonalSystemModal({
               disabled={isLoading}
               className="sm:gap-2"
             >
-              <Trash2 className="w-4 h-4 sm:hidden" />
+              <Trash2 className="w-4 h-4" />
               <span className="hidden sm:flex sm:items-center sm:gap-2">
-                <Trash2 className="w-4 h-4 sm:hidden" />
                 Delete
               </span>
             </Button>
@@ -804,9 +801,9 @@ export default function EditPersonalSystemModal({
               {/* Update Button */}
               <Button
                 type="submit"
-                disabled={isLoading || !isDirty}
+                disabled={isUpdatePersonalSystemDisabled}
                 variant="confirm"
-                className={`sm:gap-2 transition ${!isDirty ? "opacity-50 cursor-not-allowed" : ""
+                className={`sm:gap-2 transition ${isUpdatePersonalSystemDisabled  ? "opacity-50 cursor-not-allowed" : ""
                   }`}
               >
                 <span className="text-lg leading-none sm:hidden">+</span>

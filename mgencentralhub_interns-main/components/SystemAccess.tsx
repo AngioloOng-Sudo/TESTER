@@ -480,6 +480,7 @@ export default function SystemAccess({
             owner_employee_id: app.owner_employee_id || null,
             status: app.status,
             status_custom_label: app.status_custom_label,
+            status_description: app.status_description ?? "",
           };
         });
 
@@ -516,6 +517,7 @@ export default function SystemAccess({
           owner_employee_id: null,
           status: module.status,
           status_custom_label: module.status_custom_label,
+          status_description: module.status_description ?? "",
         }));
 
       const mappedData = [...appsMappedData, ...modulesMappedData];
@@ -692,12 +694,10 @@ const handleEditPersonalSystem = async (
         if (newStatus === "active") {
           payload.status = "active";
           payload.is_active = true;
-          payload.isUnderMaintenance = false;
           payload.scheduled_at = null;
         } else if (newStatus === "maintenance") {
           payload.status = "maintenance";
           payload.is_active = false;
-          payload.isUnderMaintenance = true;
           payload.scheduled_at = null;
         } else if (newStatus === "scheduled") {
           payload.status = "scheduled";
@@ -705,12 +705,9 @@ const handleEditPersonalSystem = async (
           const tomorrow = new Date();
           tomorrow.setDate(tomorrow.getDate() + 1);
           payload.scheduled_at = tomorrow.toISOString().split("T")[0];
-          payload.isUnderMaintenance = false;
         } else if (newStatus === "inactive") {
           payload.status = "inactive";
           payload.is_active = false;
-          payload.isUnderMaintenance = false;
-          payload.is_under_maintenance = false;
           payload.scheduled_at = null;
         }
 
@@ -841,8 +838,10 @@ const handleEditPersonalSystem = async (
         system_icon_url: data.system.system_icon_url ?? null,
         system_icon_path: data.system.system_icon_path ?? null,
         allowed_departments: data.system.accessDepartments || [],
-        status: data.system.rawStatus || "active",
-        is_active: data.system.rawStatus === "active",
+        status: data.system.status || "active",
+        status_custom_label: data.system.status_custom_label ?? "",
+        status_description: data.system.status_description ?? "",
+        is_active: data.system.isActive,
         ...(data.newCategoryName && {
           new_category_name: data.newCategoryName,
         }),
@@ -2295,9 +2294,11 @@ ${isOverMaintenance &&
                                 title={system.title}
                                 description={system.description}
                                 scheduledDate={system.rawStatus === "scheduled" ? system.comingSoonDate || "TBA" : "Temporarily Unavailable"}
-                                badgeText={system.rawStatus === "scheduled" ? "Coming Soon" : "Maintenance"}
+                                badgeText={system.rawStatus === "scheduled" ? "Coming Soon" : (system.status_custom_label || "Unavailable")}
                                 isAdmin={false}
                                 iconUrl={system.iconUrl}
+                                statusCustomLabel={system.status_custom_label || ""}
+                                statusDescription={system.status_description || ""}
                               />
                             ) : (
                               <motion.div
@@ -2334,9 +2335,11 @@ ${isOverMaintenance &&
                                   title={system.title}
                                   description={system.description}
                                   scheduledDate={system.rawStatus === "scheduled" ? system.comingSoonDate || "TBA" : "Temporarily Unavailable"}
-                                  badgeText={system.rawStatus === "scheduled" ? "Coming Soon" : "Maintenance"}
+                                  badgeText={system.rawStatus === "scheduled" ? "Coming Soon" : (system.status_custom_label || "Unavailable")}
                                   isAdmin={true}
                                   iconUrl={system.iconUrl}
+                                  statusCustomLabel={system.status_custom_label || ""}
+                                  statusDescription={system.status_description || ""}
                                 />
 
                                 <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex gap-1 z-20">
@@ -2552,10 +2555,10 @@ ${isOverMaintenance &&
               system_icon_url: (data.system as any).system_icon_url ?? null,
               system_icon_path: (data.system as any).system_icon_path ?? null,
               is_active: data.system.isActive,
-              isUnderMaintenance: data.system.isUnderMaintenance,
               allowed_departments: data.system.accessDepartments || [],
               status: data.system.status,
               status_custom_label: data.system.status_custom_label,
+              status_description: data.system.status_description ?? "",
             };
 
             await api.patch(

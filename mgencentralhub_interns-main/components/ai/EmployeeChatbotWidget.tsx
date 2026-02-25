@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import api from "@/src/lib/api";
+import { useAuth } from "@/src/contexts/AuthContext";
 import { 
   X, 
   Send, 
@@ -14,7 +15,8 @@ import {
   Search,
   Activity,
   HelpCircle,
-  Users
+  Users,
+  RefreshCw
 } from 'lucide-react';
 import { SystemCard } from './AISystemCard';
 import { SystemStatusCard } from './AISystemStatusCard';
@@ -33,13 +35,22 @@ interface QuickAction {
   icon: React.ReactNode;
   query: string;
   color: string;
+  action?: 'onboarding' | 'department';
 }
+
+// Onboarding localStorage keys - must match useOnboarding hook
+const ONBOARDING_KEYS = {
+  employee: "onboarding_employee_done",
+  admin: "onboarding_admin_done",
+  client: "onboarding_client_done",
+};
 
 export const EmployeeChatbotWidget: React.FC<EmployeeChatbotWidgetProps> = ({ 
   isOpen: externalIsOpen, 
   onToggle,
   initialInput
 }) => {
+  const { userRole } = useAuth();
   const [isOpen, setIsOpen] = useState(externalIsOpen || false);
   const [isAnimatingOut, setIsAnimatingOut] = useState(false);
 
@@ -69,6 +80,7 @@ export const EmployeeChatbotWidget: React.FC<EmployeeChatbotWidgetProps> = ({
       icon: <HelpCircle className="h-3.5 w-3.5" />,
       query: "What systems should I use?",
       color: "bg-gradient-to-r from-purple-500 to-violet-600 hover:from-purple-600 hover:to-violet-700",
+      action: "onboarding",
     },
     {
       id: "department",
@@ -76,6 +88,7 @@ export const EmployeeChatbotWidget: React.FC<EmployeeChatbotWidgetProps> = ({
       icon: <Users className="h-3.5 w-3.5" />,
       query: "Show me systems for my role",
       color: "bg-gradient-to-r from-orange-500 to-amber-600 hover:from-orange-600 hover:to-amber-700",
+      action: "department",
     },
   ];
 
@@ -152,6 +165,29 @@ export const EmployeeChatbotWidget: React.FC<EmployeeChatbotWidgetProps> = ({
       setIsAnimatingOut(false);
       onToggle?.(newState);
     }
+  };
+
+  // Function to clear onboarding completed key
+  const clearOnboarding = () => {
+    // Determine the correct key based on user role
+    let onboardingKey: string | null = null;
+    
+    if (userRole === 'employee') {
+      onboardingKey = ONBOARDING_KEYS.employee;
+    } else if (userRole === 'admin') {
+      onboardingKey = ONBOARDING_KEYS.admin;
+    } else if (userRole === 'client') {
+      onboardingKey = ONBOARDING_KEYS.client;
+    }
+    
+    // Clear the key from localStorage if it exists
+    if (onboardingKey) {
+      localStorage.removeItem(onboardingKey);
+      console.log(`Onboarding reset: ${onboardingKey} cleared`);
+    }
+    
+    // Force page reload to restart the onboarding tour
+    window.location.reload();
   };
 
   const sendMessage = async () => {
@@ -235,8 +271,15 @@ export const EmployeeChatbotWidget: React.FC<EmployeeChatbotWidgetProps> = ({
     }
   };
 
-  const handleQuickAction = (query: string) => {
-    setInput(query);
+  const handleQuickAction = (action: QuickAction) => {
+    // If onboarding action, clear the onboarding key first
+    if (action.action === 'onboarding') {
+      clearOnboarding();
+      return;
+    }
+    
+    // For other actions, just send the message
+    setInput(action.query);
     setTimeout(() => {
       sendMessage();
     }, 100);
@@ -512,7 +555,7 @@ export const EmployeeChatbotWidget: React.FC<EmployeeChatbotWidgetProps> = ({
                           key={action.id}
                           whileHover={{ scale: 1.02 }}
                           whileTap={{ scale: 0.98 }}
-                          onClick={() => handleQuickAction(action.query)}
+                          onClick={() => handleQuickAction(action)}
                           className={`text-xs h-9 md:h-7 ${action.color} text-white border-0 rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5`}
                         >
                           {action.icon}

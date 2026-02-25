@@ -69,6 +69,7 @@ interface FormData {
   systemStatus: "active" | "inactive" | "unavailable";
   unavailableReason: UnavailableReason | "";
   statusCustomLabel: string;
+  statusDescription: string;
   accessRoles: string[];
   accessDepartments: string[];
 }
@@ -79,6 +80,7 @@ type FieldErrors = {
   icon: string;
   unavailableReason: string;
   statusCustomLabel: string;
+  statusDescription: string;
 };
 
 const INITIAL_FIELD_ERRORS: FieldErrors = {
@@ -87,6 +89,7 @@ const INITIAL_FIELD_ERRORS: FieldErrors = {
   icon: "",
   unavailableReason: "",
   statusCustomLabel: "",
+  statusDescription: "",
 };
 
 const getErrorMessage = (error: unknown): string => {
@@ -116,6 +119,7 @@ export default function AddSystemModal({
     systemStatus: "active", // ✅ default
     unavailableReason: "",
     statusCustomLabel: "",
+    statusDescription: "",
     accessRoles: [],
     accessDepartments: [],
   });
@@ -217,7 +221,7 @@ export default function AddSystemModal({
         if (!STRICT_URL_PATTERN.test(val)) {
           setFieldErrors((prev) => ({
             ...prev,
-            url: "Valid URL (e.g. https://example.com).",
+            url: "Valid URL Format (e.g. https://example.com).",
           }));
         } else {
           try {
@@ -269,6 +273,35 @@ export default function AddSystemModal({
       return;
     }
 
+    if (field === "iconUrl" && typeof value === "string" && iconMode === "url") {
+      const val = value.trim();
+      if (!val) {
+        setFieldErrors((prev) => ({ ...prev, icon: "" }));
+      } else {
+        try {
+          const parsedUrl = new URL(val);
+          const pathname = parsedUrl.pathname.toLowerCase();
+          const hasValidExtension = ALLOWED_IMAGE_EXTENSIONS.some((ext) =>
+            pathname.endsWith(ext)
+          );
+          if (!hasValidExtension) {
+            setFieldErrors((prev) => ({
+              ...prev,
+              icon: "Only .jpg, .png, or .webp URLs are allowed.",
+            }));
+          } else {
+            setFieldErrors((prev) => ({ ...prev, icon: "" }));
+          }
+        } catch {
+          setFieldErrors((prev) => ({
+            ...prev,
+            icon: "Please enter a valid image/icon URL.",
+          }));
+        }
+      }
+      return;
+    }
+
     if (field in fieldErrors) {
       setFieldErrors((prev) => ({ ...prev, [field]: "" }));
     }
@@ -285,6 +318,8 @@ export default function AddSystemModal({
       // Clear unavailable fields when switching away
       unavailableReason: next === "unavailable" ? prev.unavailableReason : "",
       statusCustomLabel: next === "unavailable" ? prev.statusCustomLabel : "",
+      statusDescription: next === "unavailable" ? prev.statusDescription : "",
+
     }));
 
     if (next !== "unavailable") {
@@ -301,12 +336,19 @@ export default function AddSystemModal({
     setFormData((prev) => ({
       ...prev,
       unavailableReason: reason,
-      statusCustomLabel: reason !== "others" ? "" : prev.statusCustomLabel,
+      statusCustomLabel: reason === "others" ? prev.statusCustomLabel : "",
+      statusDescription:
+        reason === "under_maintenance" || reason === "coming_soon" || reason === "others"
+          ? prev.statusDescription
+          : "",
+
     }));
     setFieldErrors((prev) => ({
       ...prev,
       unavailableReason: "",
       statusCustomLabel: "",
+      statusDescription: "",
+
     }));
   };
 
@@ -442,6 +484,7 @@ export default function AddSystemModal({
       systemStatus: "active",
       unavailableReason: "",
       statusCustomLabel: "",
+      statusDescription: "",
       accessRoles: [],
       accessDepartments: [],
     });
@@ -460,21 +503,16 @@ export default function AddSystemModal({
     setSubmitError("");
 
     // ✅ Derive all backend fields from systemStatus
+    const reason = formData.unavailableReason;
     const isUnderMaintenance =
-      formData.systemStatus === "unavailable" &&
-      formData.unavailableReason === "under_maintenance";
-
+      formData.systemStatus === "unavailable" && reason === "under_maintenance";
     const derivedAvailability =
       formData.systemStatus === "unavailable" &&
         formData.unavailableReason !== "under_maintenance"
         ? formData.unavailableReason || "now"
         : "now";
 
-    const statusCustomLabel =
-      formData.systemStatus === "unavailable" &&
-        formData.unavailableReason === "others"
-        ? formData.statusCustomLabel
-        : "";
+
 
     const status =
       formData.systemStatus === "active"
@@ -485,8 +523,24 @@ export default function AddSystemModal({
             ? "maintenance"
             : formData.unavailableReason || "inactive";
 
+    const isComingSoon =
+      formData.systemStatus === "unavailable" && reason === "coming_soon";
+    const isOthers =
+      formData.systemStatus === "unavailable" && reason === "others";
+
+
+
+
     // Validation
     const newFieldErrors: FieldErrors = { ...INITIAL_FIELD_ERRORS };
+
+    const statusCustomLabel = isOthers ? formData.statusCustomLabel.trim() : "";
+    const statusDescription =
+      isUnderMaintenance || isComingSoon || isOthers
+        ? formData.statusDescription.trim()
+        : "";
+
+
 
     if (!formData.title.trim()) {
       newFieldErrors.title = "System name is required.";
@@ -546,16 +600,11 @@ export default function AddSystemModal({
     }
 
     // ✅ Unavailable-specific validation
-    if (formData.systemStatus === "unavailable" && !formData.unavailableReason) {
-      newFieldErrors.unavailableReason = "Please select an unavailability reason.";
+    if ((isUnderMaintenance || isComingSoon || isOthers) && !statusDescription) {
+      newFieldErrors.statusDescription = "Status description is required.";
     }
-
-    if (
-      formData.systemStatus === "unavailable" &&
-      formData.unavailableReason === "others" &&
-      !formData.statusCustomLabel.trim()
-    ) {
-      newFieldErrors.statusCustomLabel = `Custom label is required (max ${CUSTOM_STATUS_LABEL_MAX} chars).`;
+    if (isOthers && !statusCustomLabel) {
+      newFieldErrors.statusCustomLabel = "Custom label is required.";
     }
 
     const hasErrors = Object.values(newFieldErrors).some((err) => err !== "");
@@ -599,6 +648,7 @@ export default function AddSystemModal({
           isUnderMaintenance,
           status,
           status_custom_label: statusCustomLabel,
+          status_description: statusDescription,
           comingSoonDate: "",
           is_favorite: false,
           department_names: [],
@@ -637,6 +687,18 @@ export default function AddSystemModal({
   // ------------------------------------------------------------------
   // 6. RENDER
   // ------------------------------------------------------------------
+
+  const isCreateSystemDisabled =
+    isLoading ||
+    !formData.title.trim() ||
+    !formData.url.trim() ||
+    (iconMode === "upload" && !iconFile) ||
+    (iconMode === "url" && !formData.iconUrl.trim()) ||
+    (formData.systemStatus === "unavailable" && !formData.unavailableReason) ||
+    (formData.systemStatus === "unavailable" &&
+      formData.unavailableReason === "others" &&
+      !formData.statusCustomLabel.trim());
+
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <div className="bg-background rounded-lg shadow-xl w-[100%] pr-2 overflow-hidden max-w-2xl max-h-[90vh] overflow-y-auto border border-border [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
@@ -668,6 +730,7 @@ export default function AddSystemModal({
                 </Label>
                 <Input
                   id="title"
+                  title="Please enter system name"
                   placeholder="e.g., HR Management"
                   value={formData.title}
                   onChange={(e) => {
@@ -709,6 +772,7 @@ export default function AddSystemModal({
                 <Input
                   id="url"
                   type="text"
+                  title="Please enter URL link"
                   placeholder="https://example.com"
                   value={formData.url || ""}
                   onChange={(e) => handleChange("url", e.target.value)}
@@ -740,9 +804,9 @@ export default function AddSystemModal({
               </h3>
               <div className="space-y-3">
                 <Label>
-                  Icon Source <span className="text-destructive">*</span>
+                  Icon Source <span className="text-red-500 font-bold">*</span>
                 </Label>
-                <div className="flex gap-4 text-sm">
+                <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 text-sm">
                   <label className="flex items-center gap-2">
                     <input
                       type="radio"
@@ -816,9 +880,38 @@ export default function AddSystemModal({
                     <Label>Icon Image URL</Label>
                     <Input
                       type="text"
+                      title="Please enter system icon URL"
                       placeholder="https://example.com/icon.png"
                       value={formData.iconUrl}
                       onChange={(e) => handleChange("iconUrl", e.target.value)}
+                      onBlur={(e) => {
+                        const val = e.target.value.trim();
+                        if (!val) {
+                          setFieldErrors((prev) => ({
+                            ...prev,
+                            icon: "System icon is required.",
+                          }));
+                        } else {
+                          try {
+                            const parsedUrl = new URL(val);
+                            const pathname = parsedUrl.pathname.toLowerCase();
+                            const hasValidExtension = ALLOWED_IMAGE_EXTENSIONS.some((ext) =>
+                              pathname.endsWith(ext)
+                            );
+                            if (!hasValidExtension) {
+                              setFieldErrors((prev) => ({
+                                ...prev,
+                                icon: "Only .jpg, .png, or .webp URLs are allowed.",
+                              }));
+                            }
+                          } catch {
+                            setFieldErrors((prev) => ({
+                              ...prev,
+                              icon: "Please enter a valid image/icon URL.",
+                            }));
+                          }
+                        }
+                      }}
                       className={fieldErrors.icon ? "border-red-500 border-2" : ""}
                     />
                     {formData.iconUrl && (
@@ -1042,48 +1135,125 @@ export default function AddSystemModal({
                       </SelectContent>
                     </Select>
                     {fieldErrors.unavailableReason && (
-                      <p className="text-destructive text-xs font-medium">
+                      <p className="text-red-500 text-xs font-semibold mt-0.5">
                         {fieldErrors.unavailableReason}
                       </p>
                     )}
                   </div>
 
-                  {/* ✅ Custom label — INSIDE the panel, only when "others" */}
+                  {/* {formData.unavailableReason === "under_maintenance" && (
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="maintenance-custom-label" className="text-sm font-medium">
+                          Custom Status Label <span className="text-destructive">*</span>
+                        </Label>
+                        <Input
+                          id="maintenance-custom-label"
+                          className="h-10 bg-background"
+                          placeholder="e.g., Limited"
+                          maxLength={CUSTOM_STATUS_LABEL_MAX}
+                          value={formData.statusCustomLabel}
+                          onChange={(e) => handleChange("statusCustomLabel", e.target.value)}
+                        />
+                        {fieldErrors.statusCustomLabel && (
+                          <p className="text-destructive text-xs font-medium">
+                            {fieldErrors.statusCustomLabel}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="maintenance-status-description" className="text-sm font-medium">
+                          Status Description <span className="text-destructive">*</span>
+                        </Label>
+                        <Input
+                          id="maintenance-status-description"
+                          className="h-10 bg-background"
+                          placeholder="e.g., Server patching"
+                          value={formData.statusDescription}
+                          onChange={(e) => handleChange("statusDescription", e.target.value)}
+                        />
+                        {fieldErrors.statusDescription && (
+                          <p className="text-destructive text-xs font-medium">
+                            {fieldErrors.statusDescription}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}*/}
+
+
+
+                  {(formData.unavailableReason === "under_maintenance" ||
+                    formData.unavailableReason === "coming_soon") && (
+                      <div className="space-y-2">
+                        <Label htmlFor="status-description" className="text-sm font-medium">
+                          Status Description <span className="text-destructive">*</span>
+                        </Label>
+                        <Input
+                          id="status-description"
+                          className="h-10 bg-background"
+                          placeholder="e.g., Server patching"
+                          value={formData.statusDescription}
+                          onChange={(e) => handleChange("statusDescription", e.target.value)}
+                        />
+                        {fieldErrors.statusDescription && (
+                          <p className="text-red-500 text-xs font-semibold mt-0.5">
+                            {fieldErrors.statusDescription}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+
                   {formData.unavailableReason === "others" && (
-                    <div className="space-y-2">
-                      <Label
-                        htmlFor="status-custom-label"
-                        className="text-sm font-medium"
-                      >
-                        Custom Status Label{" "}
-                        <span className="text-muted-foreground font-normal">
-                          ({formData.statusCustomLabel.length}/10)
-                        </span>
-                      </Label>
-                      <Input
-                        id="status-custom-label"
-                        className="h-10 bg-background"
-                        placeholder="e.g., Archived"
-                        maxLength={CUSTOM_STATUS_LABEL_MAX}
-                        value={formData.statusCustomLabel}
-                        onChange={(e) =>
-                          setFormData((prev) => ({
-                            ...prev,
-                            statusCustomLabel: e.target.value,
-                          }))
-                        }
-                      />
-                      {fieldErrors.statusCustomLabel && (
-                        <p className="text-destructive text-xs font-medium">
-                          {fieldErrors.statusCustomLabel}
-                        </p>
-                      )}
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="status-custom-label" className="text-sm font-medium">
+                          Custom Status Label{" "}
+                          <span className="text-muted-foreground font-normal">
+                            ({formData.statusCustomLabel.length}/10)
+                          </span>
+                        </Label>
+                        <Input
+                          id="status-custom-label"
+                          className="h-10 bg-background"
+                          placeholder="e.g., Archived"
+                          maxLength={CUSTOM_STATUS_LABEL_MAX}
+                          value={formData.statusCustomLabel}
+                          onChange={(e) => handleChange("statusCustomLabel", e.target.value)}
+                        />
+                        {fieldErrors.statusCustomLabel && (
+                          <p className="text-red-500 text-xs font-semibold mt-0.5">
+                            {fieldErrors.statusCustomLabel}
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="status-description" className="text-sm font-medium">
+                          Status Description <span className="text-destructive">*</span>
+                        </Label>
+                        <Input
+                          id="status-description"
+                          className="h-10 bg-background"
+                          placeholder="e.g., Internal rollout"
+                          value={formData.statusDescription}
+                          onChange={(e) => handleChange("statusDescription", e.target.value)}
+                        />
+                        {fieldErrors.statusDescription && (
+                          <p className="text-red-500 text-xs font-semibold mt-0.5">
+                            {fieldErrors.statusDescription}
+                          </p>
+                        )}
+                      </div>
+
                       <p className="text-xs text-muted-foreground">
-                        This label will be displayed to users in place of the
-                        default status text.
+                        These values will be displayed to users for Others status.
                       </p>
                     </div>
                   )}
+
                 </div>
               )}
             </div>
@@ -1107,7 +1277,7 @@ export default function AddSystemModal({
             </Button>
             <Button
               type="submit"
-              disabled={isLoading}
+              disabled={isCreateSystemDisabled}
               variant="confirm"
               className="sm:px-4"
             >

@@ -14,14 +14,14 @@ export interface System {
   is_favorite?: boolean;
   created_at?: string;
   updated_at?: string;
-  system_icon_url?: string | null // Add this
+  system_icon_url?: string | null // Add this.
   system_icon_path?: string | null;  // Add this
   category?: string;
   app_name?: string;
   app_url?: string;
 
   // 🧩 frontend aliases (still allowed for forms)
-  
+
 
   // Optional module fields (for SystemModule editing)
   moduleId?: number;
@@ -50,6 +50,7 @@ export interface System {
 
   status: string;
   status_custom_label: string;
+  status_description?: string | null;
 }
 
 
@@ -97,13 +98,13 @@ export interface AIAssistantResponse {
   type: AIAssistantMessageType;
   systems?: System[];
   statusSystem?: System;
-  intent?: 
-    | "system_finder"
-    | "system_status"
-    | "onboarding"
-    | "general_help"
-    | "out_of_scope"
-    | "error";
+  intent?:
+  | "system_finder"
+  | "system_status"
+  | "onboarding"
+  | "general_help"
+  | "out_of_scope"
+  | "error";
 }
 
 export interface ChatMessage {

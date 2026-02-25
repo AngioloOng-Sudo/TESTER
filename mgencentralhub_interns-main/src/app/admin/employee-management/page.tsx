@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import Navbar from "@/components/Navbar";
 import { X, FilterX } from "lucide-react";
 import EmployeeList, {
-
   Employee,
 } from "@/components/admin/employee-management/EmployeeList";
 import AddEmployeeModal from "@/components/admin/employee-management/AddEmployeeModal";
@@ -36,7 +35,7 @@ import {
   Check,
   Download,
   FileSpreadsheet,
-  FileText
+  FileText,
 } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -64,15 +63,16 @@ interface LookupItem {
 const ActionIconButton = ({
   icon: Icon,
   onClick,
-  variant
+  variant,
 }: {
-  icon: any,
-  onClick: (e: React.MouseEvent) => void,
-  variant: 'blue' | 'yellow' | 'red'
+  icon: any;
+  onClick: (e: React.MouseEvent) => void;
+  variant: "blue" | "yellow" | "red";
 }) => {
   const styles = {
     blue: "bg-blue-100 text-blue-600 hover:bg-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-900/50",
-    yellow: "bg-yellow-100 text-yellow-600 hover:bg-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400 dark:hover:bg-yellow-900/50",
+    yellow:
+      "bg-yellow-100 text-yellow-600 hover:bg-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400 dark:hover:bg-yellow-900/50",
     red: "bg-red-100 text-red-600 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-400 dark:hover:bg-red-900/50",
   };
 
@@ -104,7 +104,9 @@ export default function EmployeeManagementPage() {
   // --- 2. Modal State ---
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
-  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(null);
+  const [selectedEmployee, setSelectedEmployee] = useState<Employee | null>(
+    null,
+  );
   const [isDetailsOpen, setIsDetailsOpen] = useState(false);
 
   // --- 3. Filters ---
@@ -128,17 +130,28 @@ export default function EmployeeManagementPage() {
 
   // States for EDIT LOOKUP VALUE (Input Modal)
   const [isEditLookupValueOpen, setIsEditLookupValueOpen] = useState(false);
-  const [lookupToEdit, setLookupToEdit] = useState<{ type: 'department', id: number, name: string } | null>(null);
+  const [lookupToEdit, setLookupToEdit] = useState<{
+    type: "department";
+    id: number;
+    name: string;
+  } | null>(null);
   const [editLookupName, setEditLookupName] = useState("");
 
   // State for Confirmation before deleting a lookup
-  const [lookupToDelete, setLookupToDelete] = useState<{ type: 'department', id: number, name: string } | null>(null);
-  const [isLookupDeleteConfirmOpen, setIsLookupDeleteConfirmOpen] = useState(false);
+  const [lookupToDelete, setLookupToDelete] = useState<{
+    type: "department";
+    id: number;
+    name: string;
+  } | null>(null);
+  const [isLookupDeleteConfirmOpen, setIsLookupDeleteConfirmOpen] =
+    useState(false);
 
   const [isCreatingLookup, setIsCreatingLookup] = useState(false);
 
   // Employee Delete States
-  const [employeeToDelete, setEmployeeToDelete] = useState<Employee | null>(null);
+  const [employeeToDelete, setEmployeeToDelete] = useState<Employee | null>(
+    null,
+  );
   const [isDeleting, setIsDeleting] = useState(false);
 
   // --- Helper to show the unified popup ---
@@ -164,9 +177,7 @@ export default function EmployeeManagementPage() {
 
   const fetchLookups = async () => {
     try {
-      const [deptRes] = await Promise.all([
-        api.get("/auth/departments/"),
-      ]);
+      const [deptRes] = await Promise.all([api.get("/auth/departments/")]);
       setDepartments(deptRes.data);
     } catch (error) {
       console.error("Failed to fetch filter options:", error);
@@ -183,7 +194,8 @@ export default function EmployeeManagementPage() {
 
     const originalOverflow = document.body.style.overflow;
     const originalPaddingRight = document.body.style.paddingRight;
-    const scrollBarWidth = window.innerWidth - document.documentElement.clientWidth;
+    const scrollBarWidth =
+      window.innerWidth - document.documentElement.clientWidth;
 
     document.body.style.overflow = "hidden";
     if (scrollBarWidth > 0) {
@@ -198,10 +210,7 @@ export default function EmployeeManagementPage() {
 
   // --- 5. Handle Refresh (Trigger Big Loader) ---
   const handleRefresh = async () => {
-    await Promise.all([
-      fetchEmployees(true),
-      fetchLookups()
-    ]);
+    await Promise.all([fetchEmployees(true), fetchLookups()]);
   };
 
   // --- CREATE LOGIC ---
@@ -231,7 +240,7 @@ export default function EmployeeManagementPage() {
   };
 
   // --- EDIT LOOKUP LOGIC ---
-  const initiateEditLookup = (item: LookupItem, type: 'department') => {
+  const initiateEditLookup = (item: LookupItem, type: "department") => {
     setLookupToEdit({ type, id: item.id, name: item.name });
     setEditLookupName(item.name);
     setIsEditListDeptOpen(false);
@@ -241,7 +250,7 @@ export default function EmployeeManagementPage() {
   const handleUpdateLookup = async () => {
     if (!lookupToEdit || !editLookupName.trim()) return;
     setIsCreatingLookup(true);
-    const endpoint = '/auth/departments/';
+    const endpoint = "/auth/departments/";
     try {
       await api.put(`${endpoint}${lookupToEdit.id}/`, { name: editLookupName });
       await fetchLookups();
@@ -250,7 +259,7 @@ export default function EmployeeManagementPage() {
       setEditLookupName("");
       toast({
         title: "Success",
-        description: 'Department updated successfully',
+        description: "Department updated successfully",
         variant: "default",
       });
       fetchEmployees(false);
@@ -267,7 +276,7 @@ export default function EmployeeManagementPage() {
   };
 
   // --- DELETE LOOKUP LOGIC ---
-  const initiateDeleteLookup = (item: LookupItem, type: 'department') => {
+  const initiateDeleteLookup = (item: LookupItem, type: "department") => {
     setLookupToDelete({ type, id: item.id, name: item.name });
     setIsLookupDeleteConfirmOpen(true);
   };
@@ -275,7 +284,7 @@ export default function EmployeeManagementPage() {
   const handleConfirmDeleteLookup = async () => {
     if (!lookupToDelete) return;
     setIsCreatingLookup(true);
-    const endpoint = '/auth/departments/';
+    const endpoint = "/auth/departments/";
     try {
       await api.delete(`${endpoint}${lookupToDelete.id}/`);
       await fetchLookups();
@@ -283,7 +292,7 @@ export default function EmployeeManagementPage() {
       setLookupToDelete(null);
       toast({
         title: "Deleted",
-        description: 'Department deleted successfully',
+        description: "Department deleted successfully",
         variant: "default",
       });
     } catch (error) {
@@ -400,15 +409,24 @@ export default function EmployeeManagementPage() {
     );
   });
 
-  const totalPages = Math.max(1, Math.ceil(filteredEmployees.length / ITEMS_PER_PAGE));
+  const totalPages = Math.max(
+    1,
+    Math.ceil(filteredEmployees.length / ITEMS_PER_PAGE),
+  );
   const paginatedEmployees = filteredEmployees.slice(
     (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
+    currentPage * ITEMS_PER_PAGE,
   );
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, statusFilter, departmentFilter, systemRoleFilter, employees]);
+  }, [
+    searchQuery,
+    statusFilter,
+    departmentFilter,
+    systemRoleFilter,
+    employees,
+  ]);
 
   useEffect(() => {
     setCurrentPage((prev) => Math.min(prev, totalPages));
@@ -425,19 +443,38 @@ export default function EmployeeManagementPage() {
     if (filteredEmployees.length === 0) return;
 
     // Styles
-    const titleStyle = { font: { bold: true, sz: 16, color: { rgb: "FFFFFF" } }, fill: { fgColor: { rgb: "2563EB" } }, alignment: { horizontal: "center", vertical: "center" } };
-    const metaStyle = { font: { italic: true, sz: 10, color: { rgb: "4B5563" } }, alignment: { horizontal: "center", vertical: "center" } };
-    const headerStyle = { font: { bold: true, sz: 12, color: { rgb: "FFFFFF" } }, fill: { fgColor: { rgb: "1E40AF" } }, alignment: { horizontal: "center", vertical: "center" }, border: { top: { style: "thin", color: { rgb: "000000" } }, bottom: { style: "medium", color: { rgb: "000000" } } } };
-    const cellStyle = { font: { sz: 11 }, alignment: { horizontal: "left", vertical: "center" }, border: { bottom: { style: "thin", color: { rgb: "E5E7EB" } } } };
+    const titleStyle = {
+      font: { bold: true, sz: 16, color: { rgb: "FFFFFF" } },
+      fill: { fgColor: { rgb: "2563EB" } },
+      alignment: { horizontal: "center", vertical: "center" },
+    };
+    const metaStyle = {
+      font: { italic: true, sz: 10, color: { rgb: "4B5563" } },
+      alignment: { horizontal: "center", vertical: "center" },
+    };
+    const headerStyle = {
+      font: { bold: true, sz: 12, color: { rgb: "FFFFFF" } },
+      fill: { fgColor: { rgb: "1E40AF" } },
+      alignment: { horizontal: "center", vertical: "center" },
+      border: {
+        top: { style: "thin", color: { rgb: "000000" } },
+        bottom: { style: "medium", color: { rgb: "000000" } },
+      },
+    };
+    const cellStyle = {
+      font: { sz: 11 },
+      alignment: { horizontal: "left", vertical: "center" },
+      border: { bottom: { style: "thin", color: { rgb: "E5E7EB" } } },
+    };
 
     // Data mapping
-    const dataRows = filteredEmployees.map(emp => [
+    const dataRows = filteredEmployees.map((emp) => [
       emp.employee_id,
       getEmployeeFullName(emp),
       emp.email,
-      emp.department?.name || 'N/A',
+      emp.department?.name || "N/A",
       emp.system_role.toUpperCase(),
-      emp.status.toUpperCase()
+      emp.status.toUpperCase(),
     ]);
 
     const wsData = [
@@ -445,7 +482,7 @@ export default function EmployeeManagementPage() {
       [`Generated on: ${new Date().toLocaleString()}`],
       [""],
       ["ID", "Full Name", "Email", "Department", "Role", "Status"],
-      ...dataRows
+      ...dataRows,
     ];
 
     const workbook = XLSX.utils.book_new();
@@ -453,13 +490,23 @@ export default function EmployeeManagementPage() {
 
     // Merges for Title
     if (!worksheet["!merges"]) worksheet["!merges"] = [];
-    worksheet["!merges"].push({ s: { r: 0, c: 0 }, e: { r: 0, c: 5 } }, { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } });
+    worksheet["!merges"].push(
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 5 } },
+      { s: { r: 1, c: 0 }, e: { r: 1, c: 5 } },
+    );
 
     // Column widths
-    worksheet["!cols"] = [{ wch: 15 }, { wch: 30 }, { wch: 35 }, { wch: 20 }, { wch: 15 }, { wch: 15 }];
+    worksheet["!cols"] = [
+      { wch: 15 },
+      { wch: 30 },
+      { wch: 35 },
+      { wch: 20 },
+      { wch: 15 },
+      { wch: 15 },
+    ];
 
     // Apply styles
-    const range = XLSX.utils.decode_range(worksheet['!ref'] || "A1:A1");
+    const range = XLSX.utils.decode_range(worksheet["!ref"] || "A1:A1");
     for (let R = range.s.r; R <= range.e.r; ++R) {
       for (let C = range.s.c; C <= range.e.c; ++C) {
         const cellRef = XLSX.utils.encode_cell({ r: R, c: C });
@@ -470,40 +517,59 @@ export default function EmployeeManagementPage() {
         else if (R > 3) worksheet[cellRef].s = cellStyle;
       }
     }
-    const dateStr = new Date().toISOString().split('T')[0];
+    const dateStr = new Date().toISOString().split("T")[0];
     XLSX.utils.book_append_sheet(workbook, worksheet, "Employees");
     XLSX.writeFile(workbook, `EmployeeList_${dateStr}.xlsx`);
   };
 
   const handleExportPDF = () => {
     const doc = new jsPDF();
-    doc.setFontSize(18); doc.setTextColor(30, 64, 175); doc.text("Employee List Report", 14, 20);
-    doc.setFontSize(10); doc.setTextColor(100); doc.text(`Generated on: ${new Date().toLocaleString()}`, 14, 28);
+    doc.setFontSize(18);
+    doc.setTextColor(30, 64, 175);
+    doc.text("Employee List Report", 14, 20);
+    doc.setFontSize(10);
+    doc.setTextColor(100);
+    doc.text(`Generated on: ${new Date().toLocaleString()}`, 14, 28);
 
-    const tableColumn = ["ID", "Full Name", "Email", "Department", "Role", "Status"];
-    const tableRows = filteredEmployees.map(emp => [
+    const tableColumn = [
+      "ID",
+      "Full Name",
+      "Email",
+      "Department",
+      "Role",
+      "Status",
+    ];
+    const tableRows = filteredEmployees.map((emp) => [
       emp.employee_id,
       getEmployeeFullName(emp),
       emp.email,
-      emp.department?.name || 'N/A',
+      emp.department?.name || "N/A",
       emp.system_role.toUpperCase(),
-      emp.status.toUpperCase()
+      emp.status.toUpperCase(),
     ]);
 
     autoTable(doc, {
-      head: [tableColumn], body: tableRows, startY: 35, theme: 'grid',
-      styles: { fontSize: 10, cellPadding: 3, overflow: 'linebreak' },
-      headStyles: { fillColor: [37, 99, 235], textColor: 255, fontStyle: 'bold', halign: 'center' },
-      alternateRowStyles: { fillColor: [243, 244, 246] }
+      head: [tableColumn],
+      body: tableRows,
+      startY: 35,
+      theme: "grid",
+      styles: { fontSize: 10, cellPadding: 3, overflow: "linebreak" },
+      headStyles: {
+        fillColor: [37, 99, 235],
+        textColor: 255,
+        fontStyle: "bold",
+        halign: "center",
+      },
+      alternateRowStyles: { fillColor: [243, 244, 246] },
     });
-    const dateStr = new Date().toISOString().split('T')[0];
+    const dateStr = new Date().toISOString().split("T")[0];
     doc.save(`EmployeeList_${dateStr}.pdf`);
   };
 
   // Helper to resolve Department name for trigger
   const getDepartmentLabel = () => {
     if (departmentFilter === "all") return "All Department";
-    const dept = departments.find(d => d.id.toString() === departmentFilter);
+    const dept = departments.find((d) => d.id.toString() === departmentFilter);
     return dept ? dept.name : "Department";
   };
 
@@ -524,8 +590,10 @@ export default function EmployeeManagementPage() {
   };
 
   // Common styles for the trigger button
-  const triggerStyles = "flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&>span]:truncate";
-  const itemStyles = "relative flex w-full cursor-pointer select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50";
+  const triggerStyles =
+    "flex h-10 w-full items-center justify-between gap-2 overflow-hidden rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50";
+  const itemStyles =
+    "relative flex w-full cursor-pointer select-none items-center rounded-sm py-1.5 pl-2 pr-8 text-sm outline-none focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50";
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 transition-colors duration-300">
@@ -576,9 +644,23 @@ export default function EmployeeManagementPage() {
                   <span className="hidden sm:inline">Export</span>
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-[160px] dark:bg-gray-900">
-                <DropdownMenuItem onClick={handleExportExcel} className={itemStyles}><FileSpreadsheet className="mr-2 h-4 w-4 text-green-600" /> Export Excel</DropdownMenuItem>
-                <DropdownMenuItem onClick={handleExportPDF} className={itemStyles}><FileText className="mr-2 h-4 w-4 text-red-600" /> Export PDF</DropdownMenuItem>
+              <DropdownMenuContent
+                align="end"
+                className="w-[160px] dark:bg-gray-900"
+              >
+                <DropdownMenuItem
+                  onClick={handleExportExcel}
+                  className={itemStyles}
+                >
+                  <FileSpreadsheet className="mr-2 h-4 w-4 text-green-600" />{" "}
+                  Export Excel
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={handleExportPDF}
+                  className={itemStyles}
+                >
+                  <FileText className="mr-2 h-4 w-4 text-red-600" /> Export PDF
+                </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
 
@@ -660,7 +742,6 @@ export default function EmployeeManagementPage() {
             <Card className="bg-white dark:bg-gray-800 border-0 shadow-sm mb-6">
               <CardContent className="p-6">
                 <div className="flex flex-col lg:flex-row gap-4 w-full">
-
                   {/* SEARCH BAR (50% Width) */}
                   <div className="w-full lg:w-1/2">
                     <div className="relative w-full">
@@ -677,25 +758,44 @@ export default function EmployeeManagementPage() {
 
                   {/* FILTERS (50% Width) */}
                   <div className="w-full lg:w-1/2 flex flex-col sm:flex-row items-center gap-3">
-
                     {/* Status Filter */}
                     <div className="w-full">
                       <DropdownMenu modal={false}>
                         <DropdownMenuTrigger asChild>
                           <button className={triggerStyles}>
-                            <span>{getStatusLabel()}</span>
-                            <ChevronDown className="h-4 w-4 opacity-50" />
+                            <span className="flex-1 min-w-0 truncate whitespace-nowrap overflow-hidden text-left">
+                              {getStatusLabel()}
+                            </span>
+                            <ChevronDown className="h-4 w-4 opacity-50 shrink-0" />
                           </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] max-h-[300px] overflow-y-auto dark:bg-gray-900">
-                          <DropdownMenuItem onClick={() => setStatusFilter("all")} className="flex justify-between">
-                            All Status {statusFilter === "all" && <Check className="h-4 w-4" />}
+                          <DropdownMenuItem
+                            onClick={() => setStatusFilter("all")}
+                            className="flex justify-between"
+                          >
+                            All Status{" "}
+                            {statusFilter === "all" && (
+                              <Check className="h-4 w-4" />
+                            )}
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setStatusFilter("active")} className="flex justify-between">
-                            Active {statusFilter === "active" && <Check className="h-4 w-4" />}
+                          <DropdownMenuItem
+                            onClick={() => setStatusFilter("active")}
+                            className="flex justify-between"
+                          >
+                            Active{" "}
+                            {statusFilter === "active" && (
+                              <Check className="h-4 w-4" />
+                            )}
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setStatusFilter("inactive")} className="flex justify-between">
-                            Inactive {statusFilter === "inactive" && <Check className="h-4 w-4" />}
+                          <DropdownMenuItem
+                            onClick={() => setStatusFilter("inactive")}
+                            className="flex justify-between"
+                          >
+                            Inactive{" "}
+                            {statusFilter === "inactive" && (
+                              <Check className="h-4 w-4" />
+                            )}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -706,14 +806,16 @@ export default function EmployeeManagementPage() {
                       <DropdownMenu modal={false}>
                         <DropdownMenuTrigger asChild>
                           <button className={triggerStyles}>
-                            <span>{getDepartmentLabel()}</span>
-                            <ChevronDown className="h-4 w-4 opacity-50" />
+                            <span className="flex-1 min-w-0 truncate whitespace-nowrap overflow-hidden text-left">
+                              {getDepartmentLabel()}
+                            </span>
+                            <ChevronDown className="h-4 w-4 opacity-50 shrink-0" />
                           </button>
                         </DropdownMenuTrigger>
 
                         <DropdownMenuContent
-                          className="w-[--radix-dropdown-menu-trigger-width] dark:bg-gray-900 p-0"
-                          align="start"
+                          className="w-[--radix-dropdown-menu-trigger-width] dark:bg-gray-900 p-1"
+                          align="center"
                           sideOffset={4}
                         >
                           {/* SCROLLABLE LIST (10 ITEMS MAX) */}
@@ -722,7 +824,7 @@ export default function EmployeeManagementPage() {
         [&::-webkit-scrollbar]:hidden
         [-ms-overflow-style:none]
         [scrollbar-width:none]"
-                            style={{ maxHeight: "360px" }} // 36px × 10 items
+                            style={{ maxHeight: "280px" }} // 36px × 10 items
                           >
                             {/* All Department */}
                             <DropdownMenuItem
@@ -739,7 +841,9 @@ export default function EmployeeManagementPage() {
                             {departments.map((dept) => (
                               <DropdownMenuItem
                                 key={dept.id}
-                                onClick={() => setDepartmentFilter(dept.id.toString())}
+                                onClick={() =>
+                                  setDepartmentFilter(dept.id.toString())
+                                }
                                 className="flex justify-between h-9 px-3"
                               >
                                 {dept.name}
@@ -750,7 +854,7 @@ export default function EmployeeManagementPage() {
                             ))}
                           </div>
 
-                          <div className="p-2 flex items-center justify-center gap-10 bg-gray-50 dark:bg-gray-950 border-t border-gray-200 dark:border-gray-800">
+                          <div className="p-2 w-[200px] flex items-center justify-between gap-5 bg-gray-50 rounded-xl dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800">
                             <ActionIconButton
                               icon={Plus}
                               onClick={() => setIsAddDeptModalOpen(true)}
@@ -776,19 +880,39 @@ export default function EmployeeManagementPage() {
                       <DropdownMenu modal={false}>
                         <DropdownMenuTrigger asChild>
                           <button className={triggerStyles}>
-                            <span>{getRoleLabel()}</span>
-                            <ChevronDown className="h-4 w-4 opacity-50" />
+                            <span className="flex-1 min-w-0 truncate whitespace-nowrap overflow-hidden text-left">
+                              {getRoleLabel()}
+                            </span>
+                            <ChevronDown className="h-4 w-4 opacity-50 shrink-0" />
                           </button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] max-h-[300px] overflow-y-auto dark:bg-gray-900">
-                          <DropdownMenuItem onClick={() => setSystemRoleFilter("all")} className="flex justify-between">
-                            All System Roles {systemRoleFilter === "all" && <Check className="h-4 w-4" />}
+                          <DropdownMenuItem
+                            onClick={() => setSystemRoleFilter("all")}
+                            className="flex justify-between"
+                          >
+                            All System Roles{" "}
+                            {systemRoleFilter === "all" && (
+                              <Check className="h-4 w-4" />
+                            )}
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setSystemRoleFilter("admin")} className="flex justify-between">
-                            Admin {systemRoleFilter === "admin" && <Check className="h-4 w-4" />}
+                          <DropdownMenuItem
+                            onClick={() => setSystemRoleFilter("admin")}
+                            className="flex justify-between"
+                          >
+                            Admin{" "}
+                            {systemRoleFilter === "admin" && (
+                              <Check className="h-4 w-4" />
+                            )}
                           </DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setSystemRoleFilter("employee")} className="flex justify-between">
-                            Employee {systemRoleFilter === "employee" && <Check className="h-4 w-4" />}
+                          <DropdownMenuItem
+                            onClick={() => setSystemRoleFilter("employee")}
+                            className="flex justify-between"
+                          >
+                            Employee{" "}
+                            {systemRoleFilter === "employee" && (
+                              <Check className="h-4 w-4" />
+                            )}
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -806,7 +930,6 @@ export default function EmployeeManagementPage() {
                         <FilterX className="h-4 w-4" />
                       </Button>
                     )}
-
                   </div>
                 </div>
               </CardContent>
@@ -887,7 +1010,10 @@ export default function EmployeeManagementPage() {
           </DialogHeader>
           <div className="py-4">
             <div className="space-y-2">
-              <label htmlFor="dept-name" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+              <label
+                htmlFor="dept-name"
+                className="text-sm font-medium text-gray-700 dark:text-gray-300"
+              >
                 Department Name
               </label>
               <input
@@ -899,11 +1025,13 @@ export default function EmployeeManagementPage() {
                 className="flex h-10 w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white"
                 autoFocus
               />
-
             </div>
           </div>
           <DialogFooter>
-            <Button variant="cancel" onClick={() => setIsAddDeptModalOpen(false)}>
+            <Button
+              variant="cancel"
+              onClick={() => setIsAddDeptModalOpen(false)}
+            >
               Cancel
             </Button>
             <Button
@@ -929,7 +1057,9 @@ export default function EmployeeManagementPage() {
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
             <DialogTitle>Delete Departments</DialogTitle>
-            <p className="text-sm text-gray-500">Select a department to delete. This cannot be undone.</p>
+            <p className="text-sm text-gray-500">
+              Select a department to delete. This cannot be undone.
+            </p>
           </DialogHeader>
           <div className="py-4 max-h-[60vh] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             {departments.length === 0 ? (
@@ -937,13 +1067,18 @@ export default function EmployeeManagementPage() {
             ) : (
               <div className="space-y-2">
                 {departments.map((dept) => (
-                  <div key={dept.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 dark:border-gray-700 transition-colors">
-                    <span className="font-medium text-gray-700 dark:text-gray-200">{dept.name}</span>
+                  <div
+                    key={dept.id}
+                    className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 dark:border-gray-700 transition-colors"
+                  >
+                    <span className="font-medium text-gray-700 dark:text-gray-200">
+                      {dept.name}
+                    </span>
                     <Button
                       variant="ghost"
                       size="icon"
                       className="text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
-                      onClick={() => initiateDeleteLookup(dept, 'department')}
+                      onClick={() => initiateDeleteLookup(dept, "department")}
                     >
                       <Trash2 className="h-4 w-4" />
                     </Button>
@@ -953,7 +1088,9 @@ export default function EmployeeManagementPage() {
             )}
           </div>
           <DialogFooter>
-            <Button variant="cancel" onClick={() => setIsManageDeptOpen(false)}>Close</Button>
+            <Button variant="cancel" onClick={() => setIsManageDeptOpen(false)}>
+              Close
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -963,7 +1100,9 @@ export default function EmployeeManagementPage() {
         <DialogContent className="sm:max-w-[500px]">
           <DialogHeader>
             <DialogTitle>Edit Departments</DialogTitle>
-            <p className="text-sm text-gray-500">Select a department to rename.</p>
+            <p className="text-sm text-gray-500">
+              Select a department to rename.
+            </p>
           </DialogHeader>
           <div className="py-4 max-h-[60vh] overflow-y-auto [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
             {departments.length === 0 ? (
@@ -971,13 +1110,18 @@ export default function EmployeeManagementPage() {
             ) : (
               <div className="space-y-2">
                 {departments.map((dept) => (
-                  <div key={dept.id} className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 dark:border-gray-700 transition-colors">
-                    <span className="font-medium text-gray-700 dark:text-gray-200">{dept.name}</span>
+                  <div
+                    key={dept.id}
+                    className="flex items-center justify-between p-3 border rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 dark:border-gray-700 transition-colors"
+                  >
+                    <span className="font-medium text-gray-700 dark:text-gray-200">
+                      {dept.name}
+                    </span>
                     <Button
                       variant="ghost"
                       size="icon"
                       className="text-yellow-600 hover:text-yellow-700 hover:bg-yellow-50 dark:hover:bg-yellow-900/20"
-                      onClick={() => initiateEditLookup(dept, 'department')}
+                      onClick={() => initiateEditLookup(dept, "department")}
                     >
                       <Pencil className="h-4 w-4" />
                     </Button>
@@ -987,20 +1131,30 @@ export default function EmployeeManagementPage() {
             )}
           </div>
           <DialogFooter>
-            <Button variant="cancel" onClick={() => setIsEditListDeptOpen(false)}>Close</Button>
+            <Button
+              variant="cancel"
+              onClick={() => setIsEditListDeptOpen(false)}
+            >
+              Close
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* --- EDIT DEPARTMENT VALUE (INPUT MODAL) --- */}
-      <Dialog open={isEditLookupValueOpen} onOpenChange={setIsEditLookupValueOpen}>
+      <Dialog
+        open={isEditLookupValueOpen}
+        onOpenChange={setIsEditLookupValueOpen}
+      >
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>Edit Department Name</DialogTitle>
           </DialogHeader>
           <div className="py-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">Name</label>
+              <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                Name
+              </label>
               <input
                 value={editLookupName}
                 onChange={(e) => setEditLookupName(e.target.value)}
@@ -1010,28 +1164,46 @@ export default function EmployeeManagementPage() {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="cancel" onClick={() => setIsEditLookupValueOpen(false)}>
+            <Button
+              variant="cancel"
+              onClick={() => setIsEditLookupValueOpen(false)}
+            >
               Cancel
             </Button>
-            <Button variant="confirm" onClick={handleUpdateLookup} disabled={isCreatingLookup || !editLookupName.trim()}>
-              {isCreatingLookup ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Saving...</> : "Save Changes"}
+            <Button
+              variant="confirm"
+              onClick={handleUpdateLookup}
+              disabled={isCreatingLookup || !editLookupName.trim()}
+            >
+              {isCreatingLookup ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                "Save Changes"
+              )}
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       {/* --- DELETE CONFIRMATION FOR LOOKUPS --- */}
-      <Dialog open={isLookupDeleteConfirmOpen} onOpenChange={setIsLookupDeleteConfirmOpen}>
+      <Dialog
+        open={isLookupDeleteConfirmOpen}
+        onOpenChange={setIsLookupDeleteConfirmOpen}
+      >
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
             <DialogTitle>Confirm Deletion</DialogTitle>
             <p className="text-gray-500">
-              Are you sure you want to delete <strong>{lookupToDelete?.name}</strong>?
-              Employees assigned to this department might need to be updated.
+              Are you sure you want to delete{" "}
+              <strong>{lookupToDelete?.name}</strong>? Employees assigned to
+              this department might need to be updated.
             </p>
           </DialogHeader>
           <DialogFooter className="flex justify-end gap-2 mt-6">
-            <Button 
+            <Button
               onClick={() => setIsLookupDeleteConfirmOpen(false)}
               className="bg-transparent border border-gray-300 text-gray-700 hover:bg-gray-50 dark:bg-transparent dark:border-gray-600 dark:text-gray-300 dark:hover:bg-gray-800 dark:hover:text-white transition-colors"
             >
@@ -1068,7 +1240,9 @@ export default function EmployeeManagementPage() {
           <div className="py-4 text-gray-700 dark:text-gray-200">
             Are you sure you want to delete{" "}
             <span className="font-semibold">
-              {employeeToDelete ? getEmployeeFullName(employeeToDelete) : "this employee"}
+              {employeeToDelete
+                ? getEmployeeFullName(employeeToDelete)
+                : "this employee"}
             </span>
             ? This action cannot be undone.
           </div>
@@ -1098,7 +1272,6 @@ export default function EmployeeManagementPage() {
           </div>
         </DialogContent>
       </Dialog>
-
     </div>
   );
 }

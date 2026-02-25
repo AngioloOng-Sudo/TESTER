@@ -1,16 +1,14 @@
 // components/notifications/NotificationsPage.tsx
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import {
   Bell,
-  ArrowLeft,
   CheckCircle,
   Trash2,
   Edit,
   Plus,
-  Filter,
   Search,
   X,
   Clock,
@@ -28,13 +26,6 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
-import {
   Tooltip,
   TooltipContent,
   TooltipProvider,
@@ -46,6 +37,7 @@ import AdminBreadcrumb from "@/components/admin/AdminBreadcrumb";
 import { useBreadcrumb } from "@/src/hooks/useBreadcrumb";
 import { useTheme } from "@/components/useTheme";
 import EmployeeBreadcrumb from "@/components/employee/EmployeeBreadcrumb";
+import PaginationControls from "@/components/admin/PaginationControls";
 
 interface Notification {
   id: number;
@@ -58,44 +50,35 @@ interface Notification {
   priority?: 'low' | 'medium' | 'high';
 }
 
-// jerwin code - Modified to accept role as prop instead of from params
 interface NotificationsPageProps {
   role: "admin" | "employee" | "it_employee" | "hr_employee";
 }
-// jerwin code end
 
 type FilterType = 'all' | 'unread' | 'system_added' | 'system_updated' | 'system_deleted';
 
-// jerwin code - Changed from { params } to { role }
+const ITEMS_PER_PAGE = 10;
+
 export default function NotificationsPage({ role }: NotificationsPageProps) {
-  // jerwin code end
   const router = useRouter();
   const { theme } = useTheme();
 
-  // eslint-disable-next-line react-hooks/rules-of-hooks
   useBreadcrumb("Notifications");
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
-
-  // UPDATED: Initialized to false so it doesn't default to loading state
-  const [loading, setLoading] = useState(false);
-
+  const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState<FilterType>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [unreadCount, setUnreadCount] = useState(0);
   const [selectedNotifications, setSelectedNotifications] = useState<number[]>([]);
   const [isSelecting, setIsSelecting] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
 
-  useEffect(() => {
-    fetchNotifications();
-  }, []);
-
-  // Mock data for testing - replace with actual API call
+  // Mock data for testing
   const mockNotifications: Notification[] = [
     {
       id: 1,
       message: "System 'Payroll Portal' has been added",
-      created_at: new Date(Date.now() - 30 * 60 * 1000).toISOString(), // 30 minutes ago
+      created_at: new Date(Date.now() - 30 * 60 * 1000).toISOString(),
       is_read: false,
       notification_type: 'system_added',
       system_name: 'Payroll Portal',
@@ -105,7 +88,7 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
     {
       id: 2,
       message: "System 'HR Management' has been updated",
-      created_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(), // 2 hours ago
+      created_at: new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString(),
       is_read: false,
       notification_type: 'system_updated',
       system_name: 'HR Management',
@@ -115,7 +98,7 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
     {
       id: 3,
       message: "System 'IT Helpdesk' has been deleted",
-      created_at: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(), // 5 hours ago
+      created_at: new Date(Date.now() - 5 * 60 * 60 * 1000).toISOString(),
       is_read: true,
       notification_type: 'system_deleted',
       system_name: 'IT Helpdesk',
@@ -125,7 +108,7 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
     {
       id: 4,
       message: "Scheduled maintenance for 'Email System'",
-      created_at: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), // 1 day ago
+      created_at: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
       is_read: false,
       notification_type: 'system_updated',
       system_name: 'Email System',
@@ -135,7 +118,7 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
     {
       id: 5,
       message: "New feature added to 'Document Management'",
-      created_at: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(), // 2 days ago
+      created_at: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
       is_read: true,
       notification_type: 'system_added',
       system_name: 'Document Management',
@@ -145,84 +128,95 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
     {
       id: 6,
       message: "General system update completed",
-      created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), // 3 days ago
+      created_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
       is_read: true,
       actor_name: 'System Team',
       priority: 'medium'
     },
   ];
 
-  const fetchNotifications = async () => {
+  const fetchNotifications = useCallback(async () => {
+    setLoading(true);
     try {
-      // setLoading(true); // UPDATED: Commented out to prevent flicker
-      // Try to fetch from API first
-      try {
-        const response = await api.get("/notifications/");
-        const notificationsData = response.data;
-        setNotifications(notificationsData);
-      } catch (error) {
-        // If API fails, use mock data
-        console.log("Using mock notifications data");
-        setNotifications(mockNotifications);
-      }
-
-      // Calculate unread count from current notifications
-      const unread = notifications.filter((n: Notification) => !n.is_read).length;
+      const response = await api.get("/notifications/");
+      const notificationsData = response.data;
+      setNotifications(notificationsData);
+      // FIXED: Use the new data, not stale state
+      const unread = notificationsData.filter((n: Notification) => !n.is_read).length;
       setUnreadCount(unread);
     } catch (error) {
-      console.error("Failed to fetch notifications", error);
-      // Fallback to mock data
+      console.log("Using mock notifications data");
       setNotifications(mockNotifications);
+      const unread = mockNotifications.filter((n: Notification) => !n.is_read).length;
+      setUnreadCount(unread);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  // FRONTEND-ONLY mark as read function
-  const handleMarkAsRead = (notificationId: number) => {
+  useEffect(() => {
+    fetchNotifications();
+  }, [fetchNotifications]);
+
+  // Reset page when filter or search changes
+  useEffect(() => {
+    setCurrentPage(1);
+  }, [filter, searchQuery]);
+
+  // FIXED: Use useMemo for filtered notifications
+  const filteredNotifications = useMemo(() => {
+    return notifications.filter(notification => {
+      if (filter !== 'all') {
+        if (filter === 'unread' && notification.is_read) return false;
+        if (filter !== 'unread' && notification.notification_type !== filter) return false;
+      }
+
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase();
+        return (
+          notification.message.toLowerCase().includes(query) ||
+          (notification.system_name && notification.system_name.toLowerCase().includes(query)) ||
+          (notification.actor_name && notification.actor_name.toLowerCase().includes(query))
+        );
+      }
+
+      return true;
+    });
+  }, [notifications, filter, searchQuery]);
+
+  // Pagination calculations
+  const totalPages = Math.ceil(filteredNotifications.length / ITEMS_PER_PAGE);
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const endIndex = startIndex + ITEMS_PER_PAGE;
+  const paginatedNotifications = filteredNotifications.slice(startIndex, endIndex);
+
+  const handleMarkAsRead = useCallback((notificationId: number) => {
     setNotifications(prev =>
       prev.map(n => n.id === notificationId ? { ...n, is_read: true } : n)
     );
-
-    // Update unread count
     setUnreadCount(prev => Math.max(0, prev - 1));
-
-    // Remove from selected if it was selected
     setSelectedNotifications(prev => prev.filter(id => id !== notificationId));
+  }, []);
 
-    // Optional: Show success feedback
-    console.log(`Notification ${notificationId} marked as read`);
-  };
-
-  // FRONTEND-ONLY mark all as read function
-  const handleMarkAllAsRead = () => {
+  const handleMarkAllAsRead = useCallback(() => {
     setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
     setUnreadCount(0);
     setSelectedNotifications([]);
+  }, []);
 
-    // Optional: Show success feedback
-    console.log("All notifications marked as read");
-  };
-
-  // FRONTEND-ONLY delete notification function
-  const handleDeleteNotification = (notificationId: number) => {
+  const handleDeleteNotification = useCallback((notificationId: number) => {
     const notificationToDelete = notifications.find(n => n.id === notificationId);
     const wasUnread = notificationToDelete?.is_read === false;
 
     setNotifications(prev => prev.filter(n => n.id !== notificationId));
     setSelectedNotifications(prev => prev.filter(id => id !== notificationId));
 
-    // Update unread count if the deleted notification was unread
     if (wasUnread) {
       setUnreadCount(prev => Math.max(0, prev - 1));
     }
+  }, [notifications]);
 
-    // Optional: Show success feedback
-    console.log(`Notification ${notificationId} deleted`);
-  };
-
-  // FRONTEND-ONLY delete selected function
-  const handleDeleteSelected = () => {
+  const handleDeleteSelected = useCallback(() => {
     const deletedCount = selectedNotifications.length;
     const unreadDeleted = notifications.filter(n =>
       selectedNotifications.includes(n.id) && !n.is_read
@@ -231,37 +225,32 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
     setNotifications(prev => prev.filter(n => !selectedNotifications.includes(n.id)));
     setSelectedNotifications([]);
     setIsSelecting(false);
-
-    // Update unread count
     setUnreadCount(prev => Math.max(0, prev - unreadDeleted));
+  }, [selectedNotifications, notifications]);
 
-    // Optional: Show success feedback
-    console.log(`${deletedCount} notifications deleted`);
-  };
-
-  const toggleSelectNotification = (id: number) => {
+  const toggleSelectNotification = useCallback((id: number) => {
     setSelectedNotifications(prev =>
       prev.includes(id) ? prev.filter(notificationId => notificationId !== id) : [...prev, id]
     );
-  };
+  }, []);
 
-  const handleSelectAll = () => {
-    if (selectedNotifications.length === filteredNotifications.length) {
+  const handleSelectAll = useCallback(() => {
+    if (selectedNotifications.length === paginatedNotifications.length) {
       setSelectedNotifications([]);
     } else {
-      setSelectedNotifications(filteredNotifications.map(n => n.id));
+      setSelectedNotifications(paginatedNotifications.map(n => n.id));
     }
-  };
+  }, [selectedNotifications.length, paginatedNotifications]);
 
-  const startSelectionMode = () => {
+  const startSelectionMode = useCallback(() => {
     setIsSelecting(true);
     setSelectedNotifications([]);
-  };
+  }, []);
 
-  const cancelSelectionMode = () => {
+  const cancelSelectionMode = useCallback(() => {
     setIsSelecting(false);
     setSelectedNotifications([]);
-  };
+  }, []);
 
   const getNotificationIcon = (type?: string) => {
     switch (type) {
@@ -306,19 +295,6 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
     }
   };
 
-  const getTypeBadge = (type?: string) => {
-    switch (type) {
-      case 'system_added':
-        return <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:border-emerald-800">Added</Badge>;
-      case 'system_updated':
-        return <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-800">Updated</Badge>;
-      case 'system_deleted':
-        return <Badge variant="outline" className="bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950 dark:text-rose-300 dark:border-rose-800">Deleted</Badge>;
-      default:
-        return null;
-    }
-  };
-
   const formatTime = (dateString: string) => {
     const date = new Date(dateString);
     const now = new Date();
@@ -336,42 +312,19 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
     }
   };
 
-  const formatDate = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric'
-    });
-  };
-
-  const formatDetailedTime = (dateString: string) => {
-    const date = new Date(dateString);
-    return date.toLocaleTimeString('en-US', {
-      hour: 'numeric',
-      minute: '2-digit',
-      hour12: true
-    });
-  };
-
-  const filteredNotifications = notifications.filter(notification => {
-    if (filter !== 'all') {
-      if (filter === 'unread' && notification.is_read) return false;
-      if (filter !== 'unread' && notification.notification_type !== filter) return false;
+  const handlePageChange = useCallback((page: number) => {
+    setCurrentPage(page);
+    // Scroll to top of list
+    const listElement = document.getElementById('notifications-list');
+    if (listElement) {
+      listElement.scrollTop = 0;
     }
+  }, []);
 
-    if (searchQuery) {
-      const query = searchQuery.toLowerCase();
-      return (
-        notification.message.toLowerCase().includes(query) ||
-        (notification.system_name && notification.system_name.toLowerCase().includes(query)) ||
-        (notification.actor_name && notification.actor_name.toLowerCase().includes(query))
-      );
-    }
-
-    return true;
-  });
-
+  const handleRefresh = useCallback(() => {
+    fetchNotifications();
+    setCurrentPage(1);
+  }, [fetchNotifications]);
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
@@ -379,7 +332,8 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
       <div className="container mx-auto px-4 py-8 max-w-7xl pt-24">
         {role === 'admin' && <AdminBreadcrumb className="mb-4" />}
         {role !== 'admin' && <EmployeeBreadcrumb className="mb-4" />}
-        {/* Header - Responsive Layout */}
+        
+        {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-6 mb-0 sm:mb-2">
           <div className="flex flex-col sm:flex-row items-start sm:items-start space-y-4 sm:space-y-0 sm:space-x-4 w-full sm:w-auto">
             <div className="space-y-1 text-center sm:text-left w-full sm:w-auto">
@@ -388,14 +342,10 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
                   Notifications
                 </h1>
 
-                {/* Info Icon with Tooltip - Hidden on mobile, visible on sm+ */}
                 <div className="relative group hidden sm:flex items-center">
                   <Info className="h-5 w-5 text-gray-400 hover:text-gray-900 dark:hover:text-white cursor-help transition-colors" />
-
-                  {/* Tooltip Content */}
                   <div className="absolute left-full top-1/2 -translate-y-1/2 ml-3 w-max max-w-[250px] px-3 py-2 bg-gray-800 text-white text-xs rounded shadow-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50">
                     Stay updated with system activities and alerts
-                    {/* Arrow */}
                     <div className="absolute left-0 top-1/2 -translate-y-1/2 -ml-1 border-4 border-transparent border-r-gray-800"></div>
                   </div>
                 </div>
@@ -406,12 +356,9 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
                   </Badge>
                 )}
               </div>
-
-              {/* Previous Description <p> tag removed as requested */}
             </div>
           </div>
 
-          {/* Top Controls - Stacked and Centered on Mobile */}
           <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto justify-center">
             {isSelecting ? (
               <div className="flex items-center gap-2">
@@ -433,11 +380,10 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
           </div>
         </div>
 
-        {/* Filters and Search - Responsive Layout */}
+        {/* Filters and Search */}
         <Card className="mt-1 sm:mt-0 mb-4 bg-white/50 dark:bg-gray-900/50 backdrop-blur-sm border border-gray-200/50 dark:border-gray-800/50 shadow-sm">
           <CardContent className="p-4 sm:p-6">
             <div className="flex flex-col md:flex-row gap-4">
-              {/* Search Bar */}
               <div className="relative flex-1 w-full">
                 <div className="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none z-10">
                   <Search className="h-5 w-5 text-gray-400" />
@@ -458,7 +404,6 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
                 )}
               </div>
 
-              {/* Quick Filters - Centered on Mobile */}
               <div className="flex flex-wrap items-center justify-center md:justify-start gap-2">
                 <Tabs value={filter} onValueChange={(value) => setFilter(value as FilterType)} className="w-auto">
                   <TabsList className="bg-gray-100 dark:bg-gray-800 p-1">
@@ -476,7 +421,6 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
                     </TabsTrigger>
                   </TabsList>
                 </Tabs>
-
               </div>
             </div>
           </CardContent>
@@ -506,9 +450,9 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
                       <TooltipTrigger asChild>
                         <Button
                           size="sm"
-                          onClick={() => window.location.reload()}
+                          onClick={handleRefresh}
                           variant="outline"
-                          className="h-7 w-7 p-0 bg-white hover:bg-slate-100 dark:bg-slate-900/40 dark:hover:bg-slate-800/60  border-blue-500/50 dark:border-blue-400/50 text-blue-500 dark:text-blue-400 hover:text-blue-600 dark:hover:text-blue-300 transition-all"
+                          className="h-7 w-7 p-0 bg-white hover:bg-slate-100 dark:bg-slate-900/40 dark:hover:bg-slate-800/60 border-blue-500/50 dark:border-blue-400/50 text-blue-500 dark:text-blue-400 hover:text-blue-600 dark:hover:text-blue-300 transition-all"
                         >
                           <RefreshCw className="h-4 w-4" />
                         </Button>
@@ -524,8 +468,13 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
           </CardHeader>
 
           <CardContent className="p-0">
-            <ScrollArea className="h-[calc(100vh-300px)]">
-              {filteredNotifications.length === 0 ? (
+            <ScrollArea className="h-[calc(100vh-300px)]" id="notifications-list">
+              {loading ? (
+                <div className="text-center py-16">
+                  <RefreshCw className="h-8 w-8 animate-spin text-blue-500 mx-auto" />
+                  <p className="mt-2 text-gray-500 dark:text-gray-400">Loading notifications...</p>
+                </div>
+              ) : filteredNotifications.length === 0 ? (
                 <div className="text-center py-16">
                   <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
                     <Bell className="h-10 w-10 text-gray-300 dark:text-gray-700" />
@@ -543,7 +492,7 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
                 </div>
               ) : (
                 <div className="p-1">
-                  {filteredNotifications.map((notification) => (
+                  {paginatedNotifications.map((notification) => (
                     <div
                       key={notification.id}
                       className={`
@@ -565,7 +514,6 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
                       }}
                     >
                       <div className="flex items-start gap-3">
-                        {/* Selection Checkbox */}
                         {isSelecting && (
                           <div
                             className="flex-shrink-0 cursor-pointer mt-0.5"
@@ -587,37 +535,33 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
                           </div>
                         )}
 
-                        {/* Notification Icon */}
                         <div className="flex-shrink-0 mt-0">
                           <div className={`
-    w-8 h-8 
-    rounded-full flex items-center justify-center
-    ${getNotificationIconBg(notification.notification_type, notification.is_read)}
-  `}>
+                            w-8 h-8 
+                            rounded-full flex items-center justify-center
+                            ${getNotificationIconBg(notification.notification_type, notification.is_read)}
+                          `}>
                             <div className={getNotificationIconColor(notification.notification_type, notification.is_read)}>
                               {getNotificationIcon(notification.notification_type)}
                             </div>
                           </div>
                         </div>
 
-                        {/* Content */}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-start justify-between gap-2">
                             <div className="flex-1 min-w-0">
-                              {/* Message */}
                               <div className="flex items-center gap-2 flex-wrap mb-1">
                                 <p className={`
-          font-medium text-sm
-          ${notification.is_read
+                                  font-medium text-sm
+                                  ${notification.is_read
                                     ? 'text-gray-700 dark:text-gray-300'
                                     : 'text-gray-900 dark:text-gray-100'
                                   }
-        `}>
+                                `}>
                                   {notification.message}
                                 </p>
                               </div>
 
-                              {/* Compact view details */}
                               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500 dark:text-gray-400">
                                 <span className="flex items-center gap-1">
                                   <Clock className="h-3 w-3" />
@@ -646,23 +590,20 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
                               </div>
                             </div>
 
-                            {/* Actions */}
                             <div className="flex items-center gap-1 flex-shrink-0">
-                              {/* Time for when no system_name or actor_name */}
                               {!notification.system_name && !notification.actor_name && (
                                 <span className="text-xs text-gray-500 dark:text-gray-400 whitespace-nowrap">
                                   {formatTime(notification.created_at)}
                                 </span>
                               )}
 
-                              {/* Mark as read button */}
                               {!notification.is_read && !isSelecting && (
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  onClick={async (e) => {
+                                  onClick={(e) => {
                                     e.stopPropagation();
-                                    await handleMarkAsRead(notification.id);
+                                    handleMarkAsRead(notification.id);
                                   }}
                                   className="h-6 text-xs bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 px-2 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"
                                 >
@@ -673,7 +614,6 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
                           </div>
                         </div>
 
-                        {/* Unread Indicator */}
                         {!notification.is_read && (
                           <div className="flex-shrink-0">
                             <div className="w-2 h-2 rounded-full bg-blue-500 animate-pulse dark:bg-blue-400"></div>
@@ -687,18 +627,29 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
             </ScrollArea>
           </CardContent>
 
-          {/* Footer Actions - Responsive */}
+          {/* Pagination Controls */}
+          {filteredNotifications.length > 0 && (
+            <PaginationControls
+              currentPage={currentPage}
+              totalPages={totalPages}
+              totalItems={filteredNotifications.length}
+              itemsPerPage={ITEMS_PER_PAGE}
+              onPageChange={handlePageChange}
+            />
+          )}
+
+          {/* Footer Actions */}
           {filteredNotifications.length > 0 && (
             <div className="border-t border-gray-200/50 dark:border-gray-800/50 px-4 sm:px-6 py-3 bg-gray-50/50 dark:bg-gray-900/50">
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4 sm:gap-0">
                 <div className="text-xs text-gray-600 dark:text-gray-400 text-center sm:text-left">
                   {isSelecting ? (
                     <span>
-                      {selectedNotifications.length} of {filteredNotifications.length} Selected Notification
+                      {selectedNotifications.length} of {Number(filteredNotifications.length)} selected
                     </span>
                   ) : (
                     <span>
-                      Showing {filteredNotifications.length} Notification{filteredNotifications.length !== 1 ? 's' : ''}
+                      Showing {startIndex + 1}-{Math.min(endIndex, filteredNotifications.length)} of {filteredNotifications.length} notification{filteredNotifications.length !== 1 ? 's' : ''}
                       {filter !== 'all' && ` • Filtered by ${filter.replace('_', ' ')}`}
                     </span>
                   )}
@@ -712,7 +663,7 @@ export default function NotificationsPage({ role }: NotificationsPageProps) {
                         onClick={handleSelectAll}
                         className="bg-blue-600 hover:bg-blue-700 text-white border-0"
                       >
-                        {selectedNotifications.length === filteredNotifications.length ? 'Deselect All' : 'Select All'}
+                        {selectedNotifications.length === Number(paginatedNotifications.length) ? 'Deselect All' : 'Select All'}
                       </Button>
                       <Button
                         variant="destructive"

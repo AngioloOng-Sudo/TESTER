@@ -9,6 +9,7 @@ class DepartmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Department
         fields = ['id', 'name', 'slug']  # Explicitly include slug
+        read_only_fields = ['slug']
 
 class RoleSerializer(serializers.ModelSerializer):
     class Meta:
@@ -255,3 +256,50 @@ class AccessLogSerializer(serializers.ModelSerializer):
         if obj.user.profile_picture:
             return obj.user.profile_picture
         return None
+
+
+# ================= ANALYTICS SERIALIZERS ================= #
+
+class SystemAnalyticsSerializer(serializers.Serializer):
+    """Serializer for system analytics data"""
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    total_accesses = serializers.IntegerField()
+    unique_users = serializers.IntegerField()
+    last_accessed = serializers.DateTimeField(allow_null=True)
+    avg_daily_usage = serializers.FloatField(allow_null=True)
+
+
+class OverviewAnalyticsSerializer(serializers.Serializer):
+    """Serializer for overview analytics data"""
+    most_used_system = SystemAnalyticsSerializer(allow_null=True)
+    least_used_system = SystemAnalyticsSerializer(allow_null=True)
+    total_access_last_7_days = serializers.IntegerField()
+    active_users_last_30_days = serializers.IntegerField()
+    systems_with_zero_usage_last_30_days = serializers.IntegerField()
+
+
+class DailyTrendSerializer(serializers.Serializer):
+    """Serializer for daily trend data"""
+    date = serializers.DateField()
+    count = serializers.IntegerField()
+
+
+class TrendsAnalyticsSerializer(serializers.Serializer):
+    """Serializer for trends analytics data"""
+    daily_usage = DailyTrendSerializer(many=True)
+    daily_unique_users = DailyTrendSerializer(many=True)
+
+
+class UserAnalyticsSerializer(serializers.Serializer):
+    """Serializer for user analytics data"""
+    id = serializers.IntegerField()
+    name = serializers.CharField()
+    total_accesses = serializers.IntegerField()
+
+
+class UserBreakdownSerializer(serializers.Serializer):
+    """Serializer for user breakdown analytics"""
+    top_active_users = UserAnalyticsSerializer(many=True)
+    least_active_users = UserAnalyticsSerializer(many=True)
+    inactive_users = UserAnalyticsSerializer(many=True)

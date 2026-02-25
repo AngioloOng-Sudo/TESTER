@@ -80,12 +80,14 @@ export default function SystemCard({
 
   // Decide rendering mode
   const isComingSoon = variant === "comingSoon";
+  const customStatusLabel = ((system as any).status_custom_label || "").trim();
+  const statusDescription = ((system as any).status_description || "").trim();
   const badge = isComingSoon
     ? (system as any).rawStatus === "maintenance"
-      ? "Unavailable"
+      ? customStatusLabel || "Unavailable"
       : (system as any).rawStatus === "scheduled"
         ? "Coming Soon"
-        : (system as any).status_custom_label || "Unavailable"
+        : customStatusLabel || "Unavailable"
     : null;
 
   // Format scheduled date if provided
@@ -277,10 +279,10 @@ export default function SystemCard({
             <Lock size={12} className="md:w-3.5 md:h-3.5" />
             <span className="font-medium">
               {(system as any).rawStatus === "maintenance"
-                ? (system as any).status_custom_label || "Under Maintenance"
+                ? statusDescription || customStatusLabel || "Under Maintenance"
                 : (system as any).rawStatus === "scheduled"
-                  ? `Coming Soon${formattedDate !== "TBA" ? ` • ${formattedDate}` : ""}`
-                  : (system as any).status_custom_label || "Temporarily Unavailable"}
+                  ? statusDescription || `Coming Soon${formattedDate !== "TBA" ? ` • ${formattedDate}` : ""}`
+                  : statusDescription || customStatusLabel || "Temporarily Unavailable"}
             </span>
           </div>
         )}

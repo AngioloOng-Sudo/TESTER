@@ -9,7 +9,7 @@ from .serializers import (
     ClientNotificationSerializer,
     NotificationPreferenceSerializer,
 )
-from accounts.models import Client, Employee
+from accounts.models import Client
 
 User = get_user_model()
 
@@ -209,28 +209,12 @@ class ClientMarkAllAsReadView(APIView):
 class NotificationPreferenceView(APIView):
     permission_classes = [IsAuthenticated]
 
-    def _validate_employee_user(self, request):
-        if not isinstance(request.user, Employee):
-            return Response(
-                {"error": "Notification preferences are only available for employee users."},
-                status=status.HTTP_403_FORBIDDEN,
-            )
-        return None
-
     def get(self, request):
-        invalid_user_response = self._validate_employee_user(request)
-        if invalid_user_response:
-            return invalid_user_response
-
         preference, _ = NotificationPreference.objects.get_or_create(user=request.user)
         serializer = NotificationPreferenceSerializer(preference)
         return Response(serializer.data)
 
     def patch(self, request):
-        invalid_user_response = self._validate_employee_user(request)
-        if invalid_user_response:
-            return invalid_user_response
-
         preference, _ = NotificationPreference.objects.get_or_create(user=request.user)
         serializer = NotificationPreferenceSerializer(preference, data=request.data, partial=True)
         if serializer.is_valid():

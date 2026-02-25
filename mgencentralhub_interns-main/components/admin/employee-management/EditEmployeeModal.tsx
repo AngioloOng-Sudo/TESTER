@@ -68,7 +68,7 @@ const validatePhone = (
   type: PhoneType,
   country: typeof COUNTRIES[0]
 ): string | undefined => {
-  if (!value) return "Phone number is required";
+  if (!value) return "Phone number is required.";
 
   if (type === "mobile") {
     if (value.length !== country.mobileDigits) {
@@ -94,7 +94,7 @@ const validateName = (name: string, fieldName: string): string | undefined => {
   const trimmedName = name.trim();
 
   if (!trimmedName) {
-    return `${fieldName} is required`;
+    return `${fieldName} is required.`;
   }
 
   if (trimmedName.length > NAME_MAX_LENGTH) {
@@ -428,7 +428,7 @@ export default function EditEmployeeModal({
             <h3 className="text-sm font-semibold text-foreground">Employee Info</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div ref={idRef} className="space-y-1">
-                <Label>Employee ID *</Label>
+                <Label>Employee ID</Label>
                 <Input
                   value={employeeId}
                   readOnly
@@ -438,7 +438,7 @@ export default function EditEmployeeModal({
               </div>
 
               <div ref={emailRef} className="space-y-1">
-                <Label>Email Address *</Label>
+                <Label>Email Address</Label>
                 <Input
                   type="email"
                   value={email}
@@ -456,13 +456,13 @@ export default function EditEmployeeModal({
             <h3 className="text-sm font-semibold text-foreground">Full Name</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div ref={firstNameRef} className="space-y-1">
-                <Label>First Name *</Label>
+                <Label>First Name <span className="text-red-500 font-bold">*</span></Label>
                 <Input
                   value={firstName}
                   onChange={(e) => handleNameChange('firstName', e.target.value)}
                   placeholder="Enter First Name"
                   maxLength={NAME_MAX_LENGTH}
-                  className={errors.firstName ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}
+                  className={errors.firstName ? 'border-red-500 focus-visible:ring-red-500' : ''}
                 />
                 {errors.firstName && (
                   <div className="flex items-center gap-1 text-red-500 text-xs mt-1">
@@ -470,19 +470,19 @@ export default function EditEmployeeModal({
                     <span>{errors.firstName}</span>
                   </div>
                 )}
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted-foreground text-right">
                   {firstName.trim().length}/{NAME_MAX_LENGTH} characters
                 </p>
               </div>
 
               <div ref={lastNameRef} className="space-y-1">
-                <Label>Last Name *</Label>
+                <Label>Last Name <span className="text-red-500 font-bold">*</span></Label>
                 <Input
                   value={lastName}
                   onChange={(e) => handleNameChange('lastName', e.target.value)}
                   placeholder="Enter Last Name"
                   maxLength={NAME_MAX_LENGTH}
-                  className={errors.lastName ? 'border-red-500 focus:border-red-500 focus:ring-red-500' : ''}
+                  className={errors.lastName ? 'border-red-500 focus-visible:ring-red-500' : ''}
                 />
                 {errors.lastName && (
                   <div className="flex items-center gap-1 text-red-500 text-xs mt-1">
@@ -490,7 +490,7 @@ export default function EditEmployeeModal({
                     <span>{errors.lastName}</span>
                   </div>
                 )}
-                <p className="text-xs text-muted-foreground">
+                <p className="text-xs text-muted-foreground text-right">
                   {lastName.trim().length}/{NAME_MAX_LENGTH} characters
                 </p>
               </div>
@@ -511,7 +511,7 @@ export default function EditEmployeeModal({
                   </div>
                 )}
                 {middleName && (
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-muted-foreground text-right">
                     {middleName.trim().length}/{NAME_MAX_LENGTH} characters
                   </p>
                 )}
@@ -529,7 +529,7 @@ export default function EditEmployeeModal({
             <h3 className="text-sm font-semibold text-foreground">Contact & Birth</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div ref={contactRef} className="space-y-1">
-                <Label>Phone Number*</Label>
+                <Label>Phone Number <span className="text-red-500 font-bold">*</span></Label>
                 <div className="flex gap-2">
 
                   {/* Country selector */}
@@ -567,7 +567,7 @@ export default function EditEmployeeModal({
 
                   {/* Unified type toggle + input */}
                   <div className="flex-1 min-w-0">
-                    <div className={`flex items-center h-10 rounded-md border bg-background overflow-visible ${errors.contact ? "border-red-500" : "border-input"}`}>
+                    <div className={`flex items-center h-10 rounded-md border bg-background overflow-visible ${errors.contact ? "border-red-500 focus:border-red-500 focus:ring-red-500" : ""}`}>
 
                       {/* Phone type toggle button */}
                       <div className="relative flex-shrink-0">
@@ -598,7 +598,7 @@ export default function EditEmployeeModal({
                                 const maxDigits = getMaxDigits("mobile", country);
                                 const trimmed = contact.slice(0, maxDigits);
                                 setContact(trimmed);
-                                if (!trimmed) setErrors(prev => ({ ...prev, contact: "Phone number is required" }));
+                                if (!trimmed) setErrors(prev => ({ ...prev, contact: "Phone number is required." }));
                                 else if (trimmed.length !== country.mobileDigits) setErrors(prev => ({ ...prev, contact: `Mobile number must be exactly ${country.mobileDigits} digits` }));
                                 else setErrors(prev => ({ ...prev, contact: "" }));
                               }}
@@ -617,8 +617,8 @@ export default function EditEmployeeModal({
                                 const maxDigits = getMaxDigits("landline", country);
                                 const trimmed = contact.slice(0, maxDigits);
                                 setContact(trimmed);
-                                if (!trimmed) setErrors(prev => ({ ...prev, contact: "Phone number is required" }));
-                               else if (trimmed.length > country.landlineDigits) setErrors(prev => ({ ...prev, contact: `Landline number must not exceed ${country.landlineDigits} digits` }));
+                                if (!trimmed) setErrors(prev => ({ ...prev, contact: "Phone number is required." }));
+                                else if (trimmed.length > country.landlineDigits) setErrors(prev => ({ ...prev, contact: `Landline number must not exceed ${country.landlineDigits} digits` }));
                                 else setErrors(prev => ({ ...prev, contact: "" }));
                               }}
                               className={`w-full flex items-center gap-2 px-3 py-2 text-sm hover:bg-muted transition-colors
@@ -648,7 +648,7 @@ export default function EditEmployeeModal({
                           if (value.length > maxDigits) return;
                           setContact(value);
                           if (!value) {
-                            setErrors(prev => ({ ...prev, contact: "Phone number is required" }));
+                            setErrors(prev => ({ ...prev, contact: "Phone number is required." }));
                           } else if (phoneType === "mobile" && value.length !== country.mobileDigits) {
                             setErrors(prev => ({ ...prev, contact: `Mobile number must be exactly ${country.mobileDigits} digits` }));
                           } else if (phoneType === "landline" && value.length > country.landlineDigits) {
@@ -675,13 +675,16 @@ export default function EditEmployeeModal({
                     </p>
 
                     {errors.contact && (
-                      <p className="text-xs text-red-500 mt-1">{errors.contact}</p>
+                      <div className="flex items-center mt-1">
+                        <AlertCircle className="h-3 w-3 text-red-500 mr-1" />
+                        <span className="text-xs text-red-500">{errors.contact}</span>
+                      </div>
                     )}
                   </div>
                 </div>
               </div>
               <div className="space-y-1">
-                <Label>Birth Date *</Label>
+                <Label>Birth Date <span className="text-red-500 font-bold">*</span></Label>
                 <Popover open={isBirthDateOpen} onOpenChange={setIsBirthDateOpen}>
                   <PopoverTrigger asChild>
                     <Button ref={birthDateRef} variant="outline" className="w-full justify-start text-left font-normal">
@@ -719,7 +722,7 @@ export default function EditEmployeeModal({
             <h3 className="text-sm font-semibold text-foreground">Organization</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div ref={departmentRef} className="space-y-1">
-                <Label>Department *</Label>
+                <Label>Department <span className="text-red-500 font-bold">*</span></Label>
                 <Select value={departmentId} onValueChange={setDepartmentId}>
                   <SelectTrigger><SelectValue placeholder="Select Department" /></SelectTrigger>
                   <SelectContent>{departments.map(dept => (<SelectItem key={dept.id} value={dept.id.toString()}>{dept.name}</SelectItem>))}</SelectContent>
@@ -729,7 +732,7 @@ export default function EditEmployeeModal({
 
               {/* System Role - Moved Here */}
               <div ref={systemRoleRef} className="space-y-1">
-                <Label>System Role *</Label>
+                <Label>System Role <span className="text-red-500 font-bold">*</span></Label>
                 <Select value={systemRole} onValueChange={setSystemRole}>
                   <SelectTrigger><SelectValue placeholder="Select System Role" /></SelectTrigger>
                   <SelectContent>

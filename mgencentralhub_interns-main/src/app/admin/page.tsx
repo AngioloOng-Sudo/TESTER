@@ -15,13 +15,15 @@ import EditModuleModal, {
 import { System } from "@/src/types/system";
 import { Button } from "@/components/ui/button";
 // Updated import to include FileText for the Access Logs button
-import { Users, Package, Briefcase, Info, FileText } from "lucide-react";
+import { Users, Package, Briefcase, Info, FileText, Building2 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import api from "@/src/lib/api";
 import AdminBreadcrumb from "@/components/admin/AdminBreadcrumb";
 import { useBreadcrumb } from "@/src/hooks/useBreadcrumb";
 import { useToast } from "@/src/hooks/use-toast";
 import { useMarketplaceStatus } from "@/src/hooks/useModuleStatus";
+import OverviewCards from "@/components/admin/analytics/OverviewCards";
+import { BarChart3 } from "lucide-react";
 
 function AdminDashboardContent() {
   const router = useRouter();
@@ -103,12 +105,9 @@ function AdminDashboardContent() {
       system_icon_url: (data.system as any).system_icon_url ?? null,
       system_icon_path: (data.system as any).system_icon_path ?? null,
       is_active: data.system.isActive,
-      status:
-        data.system.availability === "now"
-          ? "active"
-          : data.system.availability === "scheduled"
-            ? "scheduled"
-            : "active",
+      status: (data.system as any).status || "active",
+      status_custom_label: (data.system as any).status_custom_label ?? "",
+      status_description: (data.system as any).status_description ?? "",
       scheduled_at: data.system.comingSoonDate
         ? data.system.comingSoonDate.toString()
         : null,
@@ -175,7 +174,9 @@ function AdminDashboardContent() {
         system_icon_url: (updatedSystem as any).system_icon_url ?? null,
         system_icon_path: (updatedSystem as any).system_icon_path ?? null,
         is_active: updatedSystem.isActive,
-        isUnderMaintenance: updatedSystem.isUnderMaintenance,
+        status: (updatedSystem as any).status ?? "active",
+        status_custom_label: (updatedSystem as any).status_custom_label ?? "",
+        status_description: (updatedSystem as any).status_description ?? "",
         allowed_roles: updatedSystem.accessRoles || [],
         allowed_departments: updatedSystem.accessDepartments || [],
       };
@@ -338,6 +339,7 @@ function AdminDashboardContent() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-24 pb-6 bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100 transition-colors duration-300">
         <AdminBreadcrumb className="mb-4" />
 
+
         {/* Dashboard Header - OPTIMIZED */}
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center mb-8 gap-4">
           {/* Title Section */}
@@ -362,11 +364,29 @@ function AdminDashboardContent() {
           <div className="flex flex-wrap gap-3 w-full sm:w-auto sm:justify-end">
             <Button
               className="bg-blue-500 hover:bg-blue-600 text-white shadow-sm flex-1 sm:flex-initial"
+              onClick={() => router.push("/admin/analytics")}
+            >
+              <BarChart3 className="h-4 w-4 sm:mr-3" />
+              &nbsp;&nbsp;
+              <span className="hidden sm:inline">View Analytics</span>
+            </Button>
+
+            <Button
+              className="bg-blue-500 hover:bg-blue-600 text-white shadow-sm flex-1 sm:flex-initial"
               onClick={() => router.push("/admin/employee-management")}
             >
               <Users className="h-4 w-4 sm:mr-3" />
               &nbsp;&nbsp;
               <span className="hidden sm:inline">Manage Employees</span>
+            </Button>
+
+            <Button
+              className="bg-blue-500 hover:bg-blue-600 text-white shadow-sm flex-1 sm:flex-initial"
+              onClick={() => router.push("/admin/department-management")}
+            >
+              <Building2 className="h-4 w-4 sm:mr-3" />
+              &nbsp;&nbsp;
+              <span className="hidden sm:inline">Manage Departments</span>
             </Button>
 
             {isMarketplaceActive && (
@@ -398,6 +418,12 @@ function AdminDashboardContent() {
             </Button>
           </div>
         </div>
+
+        {/* Analytics Overview Cards */}
+        <div className="mb-8">
+          <OverviewCards onViewFullAnalytics={() => router.push("/admin/analytics")} />
+        </div>
+
 
         {/* System Access */}
         <SystemAccess
