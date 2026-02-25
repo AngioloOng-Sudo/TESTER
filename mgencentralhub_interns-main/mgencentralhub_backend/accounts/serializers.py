@@ -9,6 +9,7 @@ class DepartmentSerializer(serializers.ModelSerializer):
     class Meta:
         model = Department
         fields = ['id', 'name', 'slug']  # Explicitly include slug
+        read_only_fields = ['slug']
 
 class RoleSerializer(serializers.ModelSerializer):
     class Meta:

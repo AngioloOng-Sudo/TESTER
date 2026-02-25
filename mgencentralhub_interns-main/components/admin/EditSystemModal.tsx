@@ -30,6 +30,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { System } from "@/src/types/system";
 import { sendNotification } from "@/src/lib/notifications";
+import SystemModalFrame from "@/components/system-access/SystemModalFrame";
 import api from "@/src/lib/api";
 import EditSystemCancelModal from "./EditSystemCancelModal";
 
@@ -788,34 +789,43 @@ export default function EditSystemModal({
     };
   }, [isOpen]);
 
+  const hasExistingIconForUpdate = !!(
+    formData.systemIconUrl ||
+    formData.iconUrl ||
+    system?.system_icon_url ||
+    system?.iconUrl
+  );
+
+  const isUpdateSystemDisabled =
+    isLoading ||
+    !isDirty ||
+    !formData.title.trim() ||
+    !formData.url.trim() ||
+    (iconMode === "upload" && !iconFile && !hasExistingIconForUpdate) ||
+    (iconMode === "url" && !formData.iconUrl.trim() && !hasExistingIconForUpdate) ||
+    (formData.systemStatus === "unavailable" && !formData.unavailableReason) ||
+    (formData.systemStatus === "unavailable" &&
+      formData.unavailableReason === "others" &&
+      !formData.statusCustomLabel.trim());
+
   if (!isOpen) return null;
 
   const accessDepartments = formData.accessDepartments || [];
 
   return (
-    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center z-50 p-0 sm:p-4 transition-all">
-      <div className="bg-background w-full max-w-2xl h-[95vh] sm:h-auto sm:max-h-[90vh] rounded-t-xl sm:rounded-lg shadow-2xl flex flex-col overflow-hidden border border-border">
-        {/* Header */}
-        <div className="flex justify-between items-center p-4 sm:p-6 border-b border-border bg-background z-20">
-          <div>
-            <h2 className="text-lg sm:text-xl font-bold text-foreground">
-              Edit System
-            </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
-              Update system details and access controls.
-            </p>
-          </div>
-          <button
-            onClick={handleCloseAttempt}
-            className="p-2 hover:bg-muted rounded-full transition-colors"
-            aria-label="Close modal"
-          >
-            <X className="h-5 w-5 text-muted-foreground" />
-          </button>
-        </div>
-
-        {/* Form */}
-        <form
+    <SystemModalFrame
+      title="Edit System"
+      subtitle="Update system details and access controls."
+      onClose={handleCloseAttempt}
+      overlayClassName="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center z-50 p-0 sm:p-4 transition-all"
+      containerClassName="bg-background w-full max-w-2xl h-[95vh] sm:h-auto sm:max-h-[90vh] rounded-t-xl sm:rounded-lg shadow-2xl flex flex-col overflow-hidden border border-border"
+      headerClassName="flex justify-between items-center p-4 sm:p-6 border-b border-border bg-background z-20"
+      titleClassName="text-lg sm:text-xl font-bold text-foreground"
+      subtitleClassName="text-xs sm:text-sm text-muted-foreground mt-0.5"
+      closeButtonClassName="p-2 hover:bg-muted rounded-full transition-colors"
+    >
+      {/* Form */}
+      <form
           onSubmit={handleSubmit}
           className="flex-1 overflow-y-auto outline-none custom-scrollbar"
         >
@@ -1224,8 +1234,8 @@ export default function EditSystemModal({
               </Button>
               <Button
                 type="submit"
-                disabled={isLoading || !isDirty}
-                className={`sm:gap-2 transition ${!isDirty ? "opacity-50 cursor-not-allowed" : ""} bg-blue-600 text-white dark:hover:bg-blue-700`}
+                disabled={isUpdateSystemDisabled}
+                className={`sm:gap-2 transition ${isUpdateSystemDisabled ? "opacity-50 cursor-not-allowed" : ""} bg-blue-600 text-white dark:hover:bg-blue-700`}
               >
                 {isLoading ? (
                   <Loader2 className="w-4 h-4 animate-spin sm:hidden" />
@@ -1239,7 +1249,6 @@ export default function EditSystemModal({
             </div>
           </div>
         </form>
-      </div>
 
       {/* Delete Confirm Dialog */}
       <Dialog
@@ -1311,6 +1320,6 @@ export default function EditSystemModal({
         onClose={handleKeepEditing}
         onConfirm={handleClose}
       />
-    </div>
+    </SystemModalFrame>
   );
 }

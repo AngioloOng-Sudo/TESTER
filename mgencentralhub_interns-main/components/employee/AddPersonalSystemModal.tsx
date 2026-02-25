@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { sendNotification } from "@/src/lib/notifications";
 import api from "@/src/lib/api";
+import SystemModalFrame from "@/components/system-access/SystemModalFrame";
 
 // ✅ Step 1: Create a dedicated employee payload type
 export type PersonalSystemSubmitData = {
@@ -350,36 +351,38 @@ export default function AddPersonalSystemModal({
     };
   }, [iconPreview]);
 
+  const isCreatePersonalSystemDisabled =
+    isLoading ||
+    !formData.title.trim() ||
+    !formData.url.trim() ||
+    (iconMode === "upload" && !iconFile) ||
+    (iconMode === "url" && !formData.iconUrl.trim()) ||
+    !!errors.url ||
+    !!errors.icon ||
+    !!errors.title;
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-background rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto no-scrollbar border border-border">
-        {/* Header */}
-        <div className="flex justify-between items-start p-4 sm:p-6 border-b border-border sticky top-0 bg-background z-50">
-          <div className="flex-1 min-w-0">
-            <h2 className="text-base sm:text-lg font-semibold text-foreground">
-              Add New Personal System
-            </h2>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              Add a new personal system to your workspace.
-            </p>
-            <div className="mt-2 flex justify-center md:justify-start">
-              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[7px] md:text-xs font-medium bg-blue-600 text-white shadow-sm whitespace-nowrap">
-                Personal system • Only you can access
-              </span>
-            </div>
-          </div>
-          <button
-            onClick={handleClose}
-            className="p-1 hover:bg-muted rounded-lg transition-colors flex-shrink-0 ml-2"
-          >
-            <X className="h-5 w-5 text-muted-foreground" />
-          </button>
+    <SystemModalFrame
+      title="Add New Personal System"
+      subtitle="Add a new personal system to your workspace."
+      badge={(
+        <div className="flex justify-center md:justify-start">
+          <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[7px] md:text-xs font-medium bg-blue-600 text-white shadow-sm whitespace-nowrap">
+            Personal system • Only you can access
+          </span>
         </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit}>
+      )}
+      onClose={handleClose}
+      containerClassName="bg-background rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto no-scrollbar border border-border"
+      headerClassName="flex justify-between items-start p-4 sm:p-6 border-b border-border sticky top-0 bg-background z-50"
+      titleClassName="text-base sm:text-lg font-semibold text-foreground"
+      subtitleClassName="text-xs sm:text-sm text-muted-foreground mt-1"
+      closeButtonClassName="p-1 hover:bg-muted rounded-lg transition-colors flex-shrink-0 ml-2"
+    >
+      {/* Form */}
+      <form onSubmit={handleSubmit}>
           <div className="p-6 sm:p-8 space-y-4 sm:space-y-6">
             {/* System Name & URL */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -593,7 +596,7 @@ export default function AddPersonalSystemModal({
             </Button>
             <Button
               type="submit"
-              disabled={isLoading || !!errors.url || !!errors.icon || !!errors.title}
+              disabled={isCreatePersonalSystemDisabled}
               className="bg-blue-600 hover:bg-blue-700 text-white sm:px-4"
             >
               <Plus className="h-4 w-4 sm:hidden" />
@@ -603,7 +606,6 @@ export default function AddPersonalSystemModal({
             </Button>
           </div>
         </form>
-      </div>
-    </div>
+    </SystemModalFrame>
   );
 }

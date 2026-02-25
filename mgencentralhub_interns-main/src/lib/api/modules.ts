@@ -127,6 +127,7 @@ export const MODULE_CODES = {
   CLIENT_MARKETPLACE: 'client_marketplace',
   MANAGE_CLIENTS: 'manage_clients',
   MANAGE_PRODUCTS: 'manage_products',
+  MANAGE_DEPARTMENTS: 'manage_departments',
 } as const;
 
 /**
@@ -164,6 +165,17 @@ export const isManageProductsActive = async (): Promise<boolean> => {
     return status.is_active;
   } catch (error) {
     console.error('Error checking manage products status:', error);
+    return false;
+  }
+};
+
+
+export const isManageDepartmentsActive = async (): Promise<boolean> => {
+  try {
+    const status = await checkModuleStatus(MODULE_CODES.MANAGE_DEPARTMENTS);
+    return status.is_active;
+  } catch (error) {
+    console.error('Error checking manage departments status:', error);
     return false;
   }
 };

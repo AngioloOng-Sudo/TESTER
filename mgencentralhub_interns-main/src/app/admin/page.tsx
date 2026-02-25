@@ -15,7 +15,7 @@ import EditModuleModal, {
 import { System } from "@/src/types/system";
 import { Button } from "@/components/ui/button";
 // Updated import to include FileText for the Access Logs button
-import { Users, Package, Briefcase, Info, FileText } from "lucide-react";
+import { Users, Package, Briefcase, Info, FileText, Building2 } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import api from "@/src/lib/api";
 import AdminBreadcrumb from "@/components/admin/AdminBreadcrumb";
@@ -367,6 +367,15 @@ function AdminDashboardContent() {
               <Users className="h-4 w-4 sm:mr-3" />
               &nbsp;&nbsp;
               <span className="hidden sm:inline">Manage Employees</span>
+            </Button>
+
+            <Button
+              className="bg-blue-500 hover:bg-blue-600 text-white shadow-sm flex-1 sm:flex-initial"
+              onClick={() => router.push("/admin/department-management")}
+            >
+              <Building2 className="h-4 w-4 sm:mr-3" />
+              &nbsp;&nbsp;
+              <span className="hidden sm:inline">Manage Departments</span>
             </Button>
 
             {isMarketplaceActive && (

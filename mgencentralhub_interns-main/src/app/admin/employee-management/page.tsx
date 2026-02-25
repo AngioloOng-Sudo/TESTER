@@ -60,36 +60,6 @@ interface LookupItem {
   name: string;
 }
 
-// --- ACTION ICON BUTTON ---
-const ActionIconButton = ({
-  icon: Icon,
-  onClick,
-  variant
-}: {
-  icon: any,
-  onClick: (e: React.MouseEvent) => void,
-  variant: 'blue' | 'yellow' | 'red'
-}) => {
-  const styles = {
-    blue: "bg-blue-100 text-blue-600 hover:bg-blue-200 dark:bg-blue-900/30 dark:text-blue-400 dark:hover:bg-blue-900/50",
-    yellow: "bg-yellow-100 text-yellow-600 hover:bg-yellow-200 dark:bg-yellow-900/30 dark:text-yellow-400 dark:hover:bg-yellow-900/50",
-    red: "bg-red-100 text-red-600 hover:bg-red-200 dark:bg-red-900/30 dark:text-red-400 dark:hover:bg-red-900/50",
-  };
-
-  return (
-    <button
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        onClick(e);
-      }}
-      className={`h-9 w-9 flex items-center justify-center rounded-lg transition-all duration-200 shadow-sm hover:scale-105 active:scale-95 ${styles[variant]}`}
-    >
-      <Icon className="h-4 w-4" />
-    </button>
-  );
-};
-
 export default function EmployeeManagementPage() {
   // --- 1. Data States ---
   const [employees, setEmployees] = useState<Employee[]>([]);
@@ -750,23 +720,6 @@ export default function EmployeeManagementPage() {
                             ))}
                           </div>
 
-                          <div className="p-2 flex items-center justify-center gap-10 bg-gray-50 dark:bg-gray-950 border-t border-gray-200 dark:border-gray-800">
-                            <ActionIconButton
-                              icon={Plus}
-                              onClick={() => setIsAddDeptModalOpen(true)}
-                              variant="blue"
-                            />
-                            <ActionIconButton
-                              icon={Pencil}
-                              onClick={() => setIsEditListDeptOpen(true)}
-                              variant="yellow"
-                            />
-                            <ActionIconButton
-                              icon={Trash2}
-                              onClick={() => setIsManageDeptOpen(true)}
-                              variant="red"
-                            />
-                          </div>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </div>

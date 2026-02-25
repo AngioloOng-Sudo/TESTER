@@ -9,6 +9,7 @@ import { System } from "@/src/types/system";
 import { sendNotification } from "@/src/lib/notifications";
 import DeletePersonalSystemConfirmModal from "@/components/employee/DeletePersonalSystemConfirmModal";
 import api from "@/src/lib/api";
+import SystemModalFrame from "@/components/system-access/SystemModalFrame";
 
 // Clean payload type - exactly what backend accepts for personal systems
 export type PersonalSystemUpdateData = {
@@ -519,39 +520,42 @@ export default function EditPersonalSystemModal({
     };
   }, [iconPreview]);
 
+  const hasExistingIconForUpdate = !!(
+    formData.systemIconUrl ||
+    formData.iconUrl ||
+    system?.system_icon_url ||
+    system?.iconUrl
+  );
+
+  const isUpdatePersonalSystemDisabled =
+    isLoading ||
+    !isDirty ||
+    !formData.title.trim() ||
+    !formData.url.trim() ||
+    (iconMode === "upload" && !iconFile && !hasExistingIconForUpdate) ||
+    (iconMode === "url" && !formData.iconUrl.trim() && !hasExistingIconForUpdate);
+
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-background rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto border border-border [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-        {/* Header */}
-        <div className="flex justify-between items-start p-4 sm:p-6 border-b border-border sticky top-0 bg-background z-50">
-          <div className="flex-1 min-w-0">
-            <h2 className="text-base sm:text-lg font-semibold text-foreground">
-              Edit Personal System
-            </h2>
-
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
-              Update your personal system details.
-            </p>
-
-            <div className="mt-2 flex justify-center md:justify-start">
-              <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[7px] md:text-xs font-medium bg-blue-600 text-white shadow-sm whitespace-nowrap">
-                Personal system • Only you can access
-              </span>
-            </div>
-          </div>
-
-          <button
-            onClick={handleClose}
-            className="p-1 hover:bg-muted rounded-lg transition-colors flex-shrink-0 ml-2"
-          >
-            <X className="h-5 w-5 text-muted-foreground" />
-          </button>
+    <SystemModalFrame
+      title="Edit Personal System"
+      subtitle="Update your personal system details."
+      badge={(
+        <div className="flex justify-center md:justify-start">
+          <span className="inline-flex items-center px-1.5 py-0.5 rounded-full text-[7px] md:text-xs font-medium bg-blue-600 text-white shadow-sm whitespace-nowrap">
+            Personal system • Only you can access
+          </span>
         </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit}>
+      )}
+      onClose={handleClose}
+      headerClassName="flex justify-between items-start p-4 sm:p-6 border-b border-border sticky top-0 bg-background z-50"
+      titleClassName="text-base sm:text-lg font-semibold text-foreground"
+      subtitleClassName="text-xs sm:text-sm text-muted-foreground mt-1"
+      closeButtonClassName="p-1 hover:bg-muted rounded-lg transition-colors flex-shrink-0 ml-2"
+    >
+      {/* Form */}
+      <form onSubmit={handleSubmit}>
           <div className="p-6 sm:p-8 space-y-4 sm:space-y-6">
             {/* System Name & URL */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -804,9 +808,9 @@ export default function EditPersonalSystemModal({
               {/* Update Button */}
               <Button
                 type="submit"
-                disabled={isLoading || !isDirty}
+                disabled={isUpdatePersonalSystemDisabled}
                 variant="confirm"
-                className={`sm:gap-2 transition ${!isDirty ? "opacity-50 cursor-not-allowed" : ""
+                className={`sm:gap-2 transition ${isUpdatePersonalSystemDisabled ? "opacity-50 cursor-not-allowed" : ""
                   }`}
               >
                 <span className="text-lg leading-none sm:hidden">+</span>
@@ -817,7 +821,6 @@ export default function EditPersonalSystemModal({
             </div>
           </div>
         </form>
-      </div>
 
       {/* Delete Confirmation Modal */}
       <DeletePersonalSystemConfirmModal
@@ -826,6 +829,6 @@ export default function EditPersonalSystemModal({
         onClose={() => setIsDeleteModalOpen(false)}
         onConfirm={handleDeleteConfirm}
       />
-    </div>
+    </SystemModalFrame>
   );
 }

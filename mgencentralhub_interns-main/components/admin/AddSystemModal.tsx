@@ -17,6 +17,7 @@ import { System } from "@/src/types/system";
 import { sendNotification } from "@/src/lib/notifications";
 import api from "@/src/lib/api";
 import AddSystemCancelModal from "./AddSystemCancelModal";
+import SystemModalFrame from "@/components/system-access/SystemModalFrame";
 
 const STRICT_URL_PATTERN =
   /^https?:\/\/[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]*[a-zA-Z0-9])?)*\.[a-zA-Z]{2,}(\/.*)?$/;
@@ -637,27 +638,26 @@ export default function AddSystemModal({
   // ------------------------------------------------------------------
   // 6. RENDER
   // ------------------------------------------------------------------
-  return (
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-      <div className="bg-background rounded-lg shadow-xl w-[100%] pr-2 overflow-hidden max-w-2xl max-h-[90vh] overflow-y-auto border border-border [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
-        {/* Header */}
-        <div className="flex justify-between items-center p-6 border-b border-border sticky top-0 bg-background z-50">
-          <div>
-            <h2 className="text-lg font-semibold text-foreground">Add New System</h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              Add a new system to your MGEN Central Hub.
-            </p>
-          </div>
-          <button
-            onClick={handleAttemptClose}
-            className="p-1 hover:bg-muted rounded-lg transition-colors"
-          >
-            <X className="h-5 w-5 text-muted-foreground" />
-          </button>
-        </div>
+  const isCreateSystemDisabled =
+    isLoading ||
+    !formData.title.trim() ||
+    !formData.url.trim() ||
+    (iconMode === "upload" && !iconFile) ||
+    (iconMode === "url" && !formData.iconUrl.trim()) ||
+    (formData.systemStatus === "unavailable" && !formData.unavailableReason) ||
+    (formData.systemStatus === "unavailable" &&
+      formData.unavailableReason === "others" &&
+      !formData.statusCustomLabel.trim());
 
-        {/* Form */}
-        <form onSubmit={handleSubmit}>
+  return (
+    <SystemModalFrame
+      title="Add New System"
+      subtitle="Add a new system to your MGEN Central Hub."
+      onClose={handleAttemptClose}
+      containerClassName="bg-background rounded-lg shadow-xl w-[100%] pr-2 overflow-hidden max-w-2xl max-h-[90vh] overflow-y-auto border border-border [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]"
+    >
+      {/* Form */}
+      <form onSubmit={handleSubmit}>
           <div className="p-6 space-y-6">
 
             {/* System Name & URL */}
@@ -1107,7 +1107,7 @@ export default function AddSystemModal({
             </Button>
             <Button
               type="submit"
-              disabled={isLoading}
+              disabled={isCreateSystemDisabled}
               variant="confirm"
               className="sm:px-4"
             >
@@ -1118,7 +1118,6 @@ export default function AddSystemModal({
             </Button>
           </div>
         </form>
-      </div>
 
       {/* Cancel Confirmation Modal */}
       <AddSystemCancelModal
@@ -1126,6 +1125,6 @@ export default function AddSystemModal({
         onClose={() => setShowCancelModal(false)}
         onConfirm={handleConfirmClose}
       />
-    </div>
+    </SystemModalFrame>
   );
 }

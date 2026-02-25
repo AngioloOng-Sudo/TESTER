@@ -7,6 +7,7 @@ from django.contrib.auth.models import (
     Permission,
 )
 from django.utils import timezone
+from django.utils.text import slugify
 
 # =====================================================
 # LOOKUP TABLES
@@ -17,6 +18,20 @@ class Department(models.Model):
     # jerwin code: Added slug field for RBAC URL-friendly identifiers
     slug = models.SlugField(max_length=100, unique=True, blank=True, null=True)
     # jerwin code end
+
+    def save(self, *args, **kwargs):
+        if not self.slug and self.name:
+            base_slug = slugify(self.name) or "department"
+            slug_candidate = base_slug
+            counter = 1
+
+            while Department.objects.filter(slug=slug_candidate).exclude(pk=self.pk).exists():
+                slug_candidate = f"{base_slug}-{counter}"
+                counter += 1
+
+            self.slug = slug_candidate
+
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name

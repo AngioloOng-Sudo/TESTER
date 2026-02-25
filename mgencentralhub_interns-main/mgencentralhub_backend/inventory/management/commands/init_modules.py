@@ -30,6 +30,28 @@ class Command(BaseCommand):
         else:
             self.stdout.write(f'  Already exists: {marketplace.name}')
         
+        # Create Manage Departments module
+        manage_departments, created = SystemModule.objects.get_or_create(
+            code='manage_departments',
+            defaults={
+                'name': 'Manage Departments',
+                'description': 'Admin module for managing employee departments',
+                'module_type': 'admin',
+                'is_active': True,
+                'icon_name': 'Building2',
+                'color': 'bg-blue-500',
+                'category': 'Administration',
+                'client_route': '',
+                'admin_route': '/admin/department-management',
+                'api_prefix': '/api/auth/departments/',
+            }
+        )
+        if created:
+            self.stdout.write(self.style.SUCCESS(f'✓ Created: {manage_departments.name}'))
+        else:
+            self.stdout.write(f'  Already exists: {manage_departments.name}')
+
         self.stdout.write(self.style.SUCCESS('\n✓ Module initialization complete!'))
         self.stdout.write('\nModule Summary:')
         self.stdout.write(f'  - {marketplace.name}: {"Active" if marketplace.is_active else "Inactive"}')
+        self.stdout.write(f'  - {manage_departments.name}: {"Active" if manage_departments.is_active else "Inactive"}')
